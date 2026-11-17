@@ -49,6 +49,32 @@ mvn test
 mvn test -Dtest=ClassNameTest
 ```
 
+## Форматирование кода
+
+Java-код форматируется [Palantir Java Format](https://github.com/palantir/palantir-java-format) через плагин Spotless. Перед коммитом выполните:
+
+```bash
+mvn spotless:apply
+```
+
+Проверка форматирования запускается автоматически с командой полной проверки сборки:
+
+```bash
+mvn verify
+```
+
+Неотформатированный код ломает сборку. Отдельно проверить можно командой:
+
+```bash
+mvn spotless:check
+```
+
+Базовые настройки редактора (кодировка, отступы, переводы строк) заданы в `.editorconfig`. В VS Code для этого нужно расширение EditorConfig for VS Code, в IntelliJ IDEA поддержка встроена.
+
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`) запускает `mvn verify` (сборка, тесты и проверка форматирования) на каждый pull request и push в `main`.
+
 ## Дебаг режим в VS Code
 
 Для запуска необходимо расширение Oracle Java («Java+» debugger). Запуск дебаг режима клавишей `F5`. Файл `nbactions.xml` обеспечивает запуск через `javafx:run`, благодаря чему JavaFX корректно подключается через module path.
