@@ -4,7 +4,7 @@
 
 ## Установка зависимостей
 
-Для быстрой и простой установки необходимых зависимостей используется [mise](https://mise.jdx.dev/)
+Для быстрой и простой установки необходимых зависимостей используется [mise](https://mise.jdx.dev/).
 
 Все зависимости зафиксированы в `mise.toml`:
 
@@ -48,6 +48,64 @@ mvn test
 ```bash
 mvn test -Dtest=ClassNameTest
 ```
+
+## Форматирование кода
+
+Java-код форматируется [Palantir Java Format](https://github.com/palantir/palantir-java-format) через плагин Spotless. Перед коммитом выполните:
+
+```bash
+mvn spotless:apply
+```
+
+Проверка форматирования запускается автоматически с командой полной проверки сборки:
+
+```bash
+mvn verify
+```
+
+Неотформатированный код ломает сборку. Отдельно проверить можно командой:
+
+```bash
+mvn spotless:check
+```
+
+Базовые настройки редактора (кодировка, отступы, переводы строк) заданы в `.editorconfig`. В VS Code для этого нужно расширение EditorConfig for VS Code, в IntelliJ IDEA поддержка встроена.
+
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`) запускает `mvn verify` (сборка, тесты и проверка форматирования) на каждый pull request и push в `main`.
+
+## Обновление зависимостей и плагинов
+
+Dependabot (`.github/dependabot.yml`) раз в неделю проверяет Maven-зависимости, плагины и версии GitHub Actions и открывает pull request с обновлениями. Минорные и патч-обновления объединяются в один PR, мажорные приходят отдельно.
+
+Проверить обновления можно вручную (pre-release версии вроде `-beta`, `-M1`, `-ea` игнорируются).
+
+Вывести обновления `<properties>`:
+
+```bash
+mvn versions:display-property-updates
+```
+
+Вывести обновления `<dependencies>`:
+
+```bash
+mvn versions:display-dependency-updates
+```
+
+Вывести обновления `<plugins>`:
+
+```bash
+mvn versions:display-plugin-updates
+```
+
+Версии, вынесенные в `<properties>` (JavaFX, JUnit, Palantir), обновляются командой:
+
+```bash
+mvn versions:update-properties
+```
+
+Версии зависимостей и плагинов обновляются вручную в `pom.xml`. После любого обновления выполните `mvn clean verify`.
 
 ## Дебаг режим в VS Code
 
