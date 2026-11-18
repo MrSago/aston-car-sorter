@@ -10,7 +10,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader loader = new FXMLLoader(App.class.getResource("main-view.fxml"));
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("ui/main-view.fxml"));
         Scene scene = new Scene(loader.load(), 640, 480);
         stage.setTitle("Aston Car Sorter");
         stage.setScene(scene);
