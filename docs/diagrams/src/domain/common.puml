@@ -1,0 +1,46 @@
+@startuml common
+!include ../common/style.iuml
+title Домен: общие контракты (com.aston.carsorter.domain)
+
+package com.aston.carsorter.domain {
+    class ValidationException {
+        + field() : String
+    }
+
+    package field {
+        interface SortField<T> {
+            + comparator() : Comparator<T>
+        }
+
+        interface NumericField<T> {
+            + key() : ToIntFunction<T>
+            + comparator() : Comparator<T>
+        }
+    }
+}
+
+class RuntimeException
+ValidationException -up-|> RuntimeException
+NumericField -up-|> SortField
+
+note bottom of SortField
+    Реализуется enum полей каждой сущности.
+    Константа ALL использует естественный
+    порядок и выбрана по умолчанию.
+end note
+
+note bottom of NumericField
+    Числовое поле - тоже поле сортировки.
+    comparator() по умолчанию
+    сравнивает по key().
+    Только такие поля допускают
+    чётную сортировку (Доп. 1).
+end note
+
+note right of ValidationException
+    Бросается из компактных конструкторов
+    сущностей и value-объектов, а также
+    из парсеров строк в infrastructure.
+    field() указывает на ошибочное поле.
+end note
+@enduml

@@ -1,0 +1,23 @@
+@startuml counting
+!include ../common/style.iuml
+title Подсчёт вхождений (Доп. 4)
+
+package com.aston.carsorter.counting {
+    class ParallelCounter {
+        + ParallelCounter(threads : int)
+        + <T> count(items : List<? extends T>, element : T) : int
+        + <T> countMatching(items : List<? extends T>, matcher : Predicate<? super T>) : int
+    }
+}
+
+legend bottom left
+<b>ParallelCounter</b>
+count(items, element) - совпадение по Objects.equals.
+countMatching делит список между min(threads, size)
+потоками и складывает их результаты.
+Пустой список - 0 без потоков.
+Исключение условия доходит до вызывающего как есть.
+Прерывание - CancellationException
+с восстановленным флагом прерывания.
+endlegend
+@enduml

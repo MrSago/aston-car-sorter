@@ -1,0 +1,4 @@
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+set separator none

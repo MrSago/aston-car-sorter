@@ -1,0 +1,63 @@
+@startuml overview
+title Пакеты и разрешённые зависимости
+set separator none
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package ui
+package application {
+    package application.port
+}
+package infrastructure {
+    package infrastructure.io
+    package infrastructure.car
+    package infrastructure.user
+    package infrastructure.security
+}
+package domain {
+    package domain.field
+    package domain.car
+    package domain.user
+}
+package sorting
+package counting
+package collection
+
+ui --> application
+ui --> domain
+ui --> sorting
+ui --> collection
+
+application --> domain.field
+application --> sorting
+application --> counting
+application --> collection
+
+infrastructure --> application.port
+infrastructure --> domain
+infrastructure --> collection
+
+domain.car --> domain.field
+domain.user --> domain.field
+
+sorting --> collection
+counting --> collection
+
+infrastructure.io -[hidden]right- infrastructure.car
+infrastructure.user -[hidden]right- infrastructure.security
+infrastructure.io -[hidden]down- infrastructure.user
+application -[hidden]down- domain
+
+legend bottom left
+App - точка сборки: зависит от всех пакетов,
+создаёт объекты и связывает слои (app.puml).
+domain не знает о сценариях, файлах и JavaFX;
+domain.car и domain.user не знают друг о друге
+и используют ValidationException из domain.
+application знает только domain.field: сценарии обобщённые.
+sorting и counting не знают ни о Car, ни о User;
+буферы - CustomList (Доп. 3), ParallelCounter
+считает вхождения в нескольких потоках (Доп. 4).
+collection, domain и application.port зависят только от JDK.
+endlegend
+@enduml
