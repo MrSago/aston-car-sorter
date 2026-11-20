@@ -3,11 +3,12 @@ package com.aston.carsorter.application;
 import com.aston.carsorter.collection.CustomList;
 import com.aston.carsorter.model.Car;
 import com.aston.carsorter.state.AppState;
+import java.util.Comparator;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Управляет загрузкой автомобилей и передачей операций исполнителям. */
+/** Управляет загрузкой коллекции автомобилей и передачей операций подключённым исполнителям. */
 public final class CarApplication {
     private static final Logger LOGGER = Logger.getLogger(CarApplication.class.getName());
 
@@ -36,5 +37,37 @@ public final class CarApplication {
             throw exception;
         }
         LOGGER.log(Level.INFO, "Загружена коллекция автомобилей. Количество элементов: {0}", cars.size());
+    }
+
+    /**
+     * Передаёт копию исходной коллекции подключённому исполнителю и сохраняет его результат.
+     * Результат становится доступен только после успешного завершения исполнителя.
+     *
+     * @param executor исполнитель сортировки
+     * @param comparator компаратор выбранного порядка
+     * @throws NullPointerException если executor, comparator или результат исполнителя равен null
+     * @throws IllegalStateException если исходные данные ещё не загружены
+     */
+    public void sortCars(CarSortExecutor executor, Comparator<Car> comparator) {
+        long startTime = System.nanoTime();
+        try {
+            Objects.requireNonNull(executor, "executor");
+            Objects.requireNonNull(comparator, "comparator");
+            CustomList<Car> loadedCars = state.getLoadedCars()
+                    .orElseThrow(() -> new IllegalStateException("Исходная коллекция автомобилей не загружена"));
+
+            LOGGER.log(Level.INFO, "Начало сортировки автомобилей. Количество элементов: {0}", loadedCars.size());
+            CustomList<Car> result = Objects.requireNonNull(executor.sort(loadedCars, comparator), "result");
+            state.setSortedCars(result);
+
+            long duration = System.nanoTime() - startTime;
+            LOGGER.log(
+                    Level.INFO,
+                    "Сортировка завершена. Элементов результата: {0}; длительность: {1} нс",
+                    new Object[] {result.size(), duration});
+        } catch (RuntimeException exception) {
+            LOGGER.log(Level.SEVERE, "Ошибка сортировки автомобилей", exception);
+            throw exception;
+        }
     }
 }

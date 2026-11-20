@@ -1,0 +1,44 @@
+--- a/src/main/java/com/aston/carsorter/collection/CustomList.java
++++ b/src/main/java/com/aston/carsorter/collection/CustomList.java
+@@ -22,9 +22,8 @@
+ 	
+     public T set(int index, T element) {
+         Objects.requireNonNull(element, "Элемент не может быть null");
+-        checkIndex(index);
+ 
+-        T oldElement = (T) elements[index];
++        T oldElement = get(index);
+         elements[index] = element;
+         return oldElement;
+     }
+--- a/src/main/java/com/aston/carsorter/exception/DataLoadException.java
++++ b/src/main/java/com/aston/carsorter/exception/DataLoadException.java
+@@ -1,7 +1,9 @@
+ package com.aston.carsorter.exception;
+ 
+ public class DataLoadException extends RuntimeException {
++    private static final long serialVersionUID = -7227353232478428530L;
++
+     public DataLoadException(Throwable cause) {
+         super("Ошибка загрузки", cause);
+     }
+-}+}
+--- a/src/main/java/com/aston/carsorter/exception/ValidationException.java
++++ b/src/main/java/com/aston/carsorter/exception/ValidationException.java
+@@ -4,8 +4,10 @@
+ 
+ public class ValidationException extends RuntimeException {
+ 
++    private static final long serialVersionUID = 4149520380663320881L;
++
+     private final String field;
+-    private final Object rejectedValue;
++    private final transient Object rejectedValue;
+ 
+     public ValidationException(String message) {
+         this(message, null, null);
+@@ -41,4 +43,4 @@
+         }
+         return sb.toString();
+     }
+-}+}
