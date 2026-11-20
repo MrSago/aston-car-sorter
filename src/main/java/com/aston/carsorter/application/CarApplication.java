@@ -2,7 +2,9 @@ package com.aston.carsorter.application;
 
 import com.aston.carsorter.collection.CustomList;
 import com.aston.carsorter.model.Car;
+import com.aston.carsorter.port.DataWriter;
 import com.aston.carsorter.state.AppState;
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -104,6 +106,36 @@ public final class CarApplication {
                     new Object[] {count, duration});
         } catch (RuntimeException exception) {
             LOGGER.log(Level.SEVERE, "Ошибка подсчёта совпадений", exception);
+            throw exception;
+        }
+    }
+
+    /** Передаёт построчное представление сохранённой сортировки подключённому исполнителю записи. */
+    public void saveSortedCars(DataWriter writer) throws IOException {
+        long startTime = System.nanoTime();
+        try {
+            Objects.requireNonNull(writer, "writer");
+            CustomList<Car> sortedCars = state.getSortedCars()
+                    .orElseThrow(() -> new IllegalStateException("Результат сортировки отсутствует"));
+
+            int count = sortedCars.size();
+            LOGGER.log(Level.INFO, "Начало сохранения результата сортировки. Количество записей: {0}", count);
+            StringBuilder text = new StringBuilder();
+            for (Car car : sortedCars) {
+                text.append(car).append('\n');
+            }
+            writer.append(text.toString());
+
+            long duration = System.nanoTime() - startTime;
+            LOGGER.log(
+                    Level.INFO,
+                    "Результат сортировки сохранён. Количество записей: {0}; длительность: {1} нс",
+                    new Object[] {count, duration});
+        } catch (IOException exception) {
+            LOGGER.log(Level.SEVERE, "Ошибка сохранения результата сортировки", exception);
+            throw exception;
+        } catch (RuntimeException exception) {
+            LOGGER.log(Level.SEVERE, "Ошибка сохранения результата сортировки", exception);
             throw exception;
         }
     }
