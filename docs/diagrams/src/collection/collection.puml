@@ -1,0 +1,39 @@
+@startuml collection
+!include ../common/style.iuml
+title Коллекция (com.aston.carsorter.collection)
+
+package com.aston.carsorter.collection {
+    class CustomList<T> {
+        + CustomList()
+        + CustomList(source : Collection<? extends T>)
+        + get(index : int) : T
+        + set(index : int, element : T) : T
+        + add(index : int, element : T) : void
+        + remove(index : int) : T
+        + size() : int
+        + clear() : void
+        + toArray() : Object[]
+    }
+}
+
+package java.util {
+    interface List<E>
+    abstract class AbstractList<E>
+    interface RandomAccess
+}
+
+CustomList --|> AbstractList
+CustomList ..|> RandomAccess
+AbstractList ..|> List
+
+note right of CustomList
+    Заменяет ArrayList везде (Доп. 3).
+    Совместим с java.util.List,
+    включая List.sort и subList.
+    clear() и subList().clear()
+    работают за линейное время.
+    После структурного изменения итераторы
+    бросают ConcurrentModificationException.
+    Не потокобезопасен.
+end note
+@enduml

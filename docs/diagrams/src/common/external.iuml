@@ -1,0 +1,99 @@
+!startsub COMPARABLE
+interface Comparable<T> {
+  + compareTo(other : T) : int
+}
+!endsub
+
+!startsub VALIDATION
+package com.aston.carsorter.domain {
+  class ValidationException
+}
+!endsub
+
+!startsub FIELDS
+package com.aston.carsorter.domain.field {
+  interface SortField<T>
+  interface NumericField<T>
+}
+NumericField --|> SortField
+!endsub
+
+!startsub CAR
+package com.aston.carsorter.domain.car {
+  class Car <<record>>
+}
+!endsub
+
+!startsub USER
+package com.aston.carsorter.domain.user {
+  class User <<record>>
+}
+!endsub
+
+!startsub PASSWORD_HASHER
+package com.aston.carsorter.domain.user {
+  interface PasswordHasher
+}
+!endsub
+
+!startsub COLLECTION
+package com.aston.carsorter.collection {
+  class CustomList<T>
+}
+!endsub
+
+!startsub SORT_ALGORITHM
+package com.aston.carsorter.sorting {
+  enum SortAlgorithm
+}
+!endsub
+
+!startsub SORTER
+package com.aston.carsorter.sorting {
+  interface Sorter<T>
+  enum SortAlgorithm
+}
+!endsub
+
+!startsub COUNTER
+package com.aston.carsorter.counting {
+  class ParallelCounter
+}
+!endsub
+
+!startsub SERVICE
+package com.aston.carsorter.application {
+  class ItemService<T>
+  class SortOptions<T>
+  class SortRequest<T>
+  enum SortDirection
+}
+!endsub
+
+!startsub LOADING
+package com.aston.carsorter.application.port {
+  interface LoadRequest
+  class LoadResult<T>
+}
+!endsub
+
+!startsub PORTS
+package com.aston.carsorter.application.port {
+  interface ItemSource<T>
+  interface ItemSink<T>
+  interface LoadRequest
+  class LoadResult<T>
+}
+!endsub
+
+!startsub IO
+package com.aston.carsorter.infrastructure.io {
+  interface LineParser<T>
+  interface LineFormatter<T>
+  interface LineCodec<T>
+  interface Generator<T>
+  class LineFields <<utility>>
+}
+LineCodec --|> LineParser
+LineCodec --|> LineFormatter
+!endsub

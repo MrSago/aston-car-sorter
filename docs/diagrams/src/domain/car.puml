@@ -1,0 +1,69 @@
+@startuml car
+!include ../common/style.iuml
+!includesub ../common/external.iuml!COMPARABLE
+!includesub ../common/external.iuml!VALIDATION
+!includesub ../common/external.iuml!FIELDS
+left to right direction
+title Домен: Car (com.aston.carsorter.domain.car)
+
+package com.aston.carsorter.domain.car {
+    class Car <<record>> {
+        + model() : String
+        + power() : int
+        + year() : int
+        + compareTo(other : Car) : int
+        {static} + builder() : Car.Builder
+    }
+
+    class "Car.Builder" as CarBuilder {
+        + model(model : String) : Car.Builder
+        + power(power : int) : Car.Builder
+        + year(year : int) : Car.Builder
+        + build() : Car
+    }
+
+    class CarValidator <<utility>> {
+        {static} + validate(model : String, power : int, year : int) : void
+    }
+
+    enum CarSortField {
+        ALL
+        MODEL
+        + comparator() : Comparator<Car>
+    }
+
+    enum CarNumericField {
+        POWER
+        YEAR
+        + key() : ToIntFunction<Car>
+    }
+}
+
+Car ..|> Comparable
+Car +-- CarBuilder
+Car ..> CarValidator : compact constructor
+CarValidator ..> ValidationException : throws
+CarSortField ..|> SortField
+CarNumericField ..|> NumericField
+CarSortField ..> Car
+CarNumericField ..> Car
+
+legend bottom left
+<b>Car</b>
+Валидация в компактном конструкторе:
+невалидный объект создать нельзя,
+в том числе через new.
+Естественный порядок: model, power, year.
+Тот же порядок у колонок таблицы
+и у полей в строке файла.
+<b>CarSortField</b>
+ALL - сортировка по всем трём полям
+через естественный порядок.
+Выбрано по умолчанию.
+<b>CarNumericField</b>
+POWER и YEAR объявлены один раз.
+SortOptions объединяет CarSortField
+и CarNumericField в один список.
+comparator() берётся из NumericField.
+endlegend
+@enduml
