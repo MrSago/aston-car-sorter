@@ -31,10 +31,6 @@
 | `String field()`      | Имя ошибочного поля: `model`, `power`, `year`, `name`, `email`, `password` или `line`. |
 | `String getMessage()` | Готовый текст для пользователя на русском.                                             |
 
-### Ограничения
-
-Объявляет `serialVersionUID`: сборка идёт с `-Xlint:all`.
-
 ## `SortField<T>`
 
 `public interface SortField<T>`
