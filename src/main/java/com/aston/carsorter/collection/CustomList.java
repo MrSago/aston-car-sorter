@@ -24,7 +24,7 @@ public class CustomList<T> implements Iterable<T>
         Objects.requireNonNull(element, "Элемент не может быть null");
         checkIndex(index);
 
-        T oldElement = (T) elements[index];
+        T oldElement = get(index);
         elements[index] = element;
         return oldElement;
     }
