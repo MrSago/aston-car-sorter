@@ -1,7 +1,9 @@
 # ТЗ: сущность `User` (`domain.user`)
 
 Диаграмма: [`domain/user.puml`](../../diagrams/src/domain/user.puml).
+
 Требования: ФТ-1, ФТ-3, ФТ-7, ФТ-8 из [requirements.md](../requirements.md).
+
 Зависимости: `domain`, `domain.field`. От `domain.car` пакет не зависит.
 
 ## Назначение

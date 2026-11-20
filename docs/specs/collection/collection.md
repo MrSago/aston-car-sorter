@@ -1,7 +1,9 @@
 # ТЗ: пакет `collection`
 
 Диаграмма: [`collection/collection.puml`](../../diagrams/src/collection/collection.puml).
+
 Требования: ФТ-11 из [requirements.md](../requirements.md).
+
 Зависимости: только `java.*`.
 
 ## Назначение

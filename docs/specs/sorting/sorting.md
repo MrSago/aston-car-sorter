@@ -1,7 +1,9 @@
 # ТЗ: пакет `sorting`
 
 Диаграмма: [`sorting/sorting.puml`](../../diagrams/src/sorting/sorting.puml).
+
 Требования: ФТ-8, ФТ-9 из [requirements.md](../requirements.md).
+
 Зависимости: `java.*`, `collection`.
 
 ## Назначение

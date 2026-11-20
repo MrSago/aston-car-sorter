@@ -1,7 +1,9 @@
 # ТЗ: пакет `counting`
 
 Диаграмма: [`counting/counting.puml`](../../diagrams/src/counting/counting.puml).
+
 Требования: ФТ-12 из [requirements.md](../requirements.md). Зависимости: `java.*`, `collection`.
+
 Сценарий подсчёта в интерфейсе - [ui/count-flow.md](../ui/count-flow.md).
 
 ## Назначение

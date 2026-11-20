@@ -1,7 +1,9 @@
 # ТЗ: общие контракты домена (`domain`, `domain.field`)
 
 Диаграмма: [`domain/common.puml`](../../diagrams/src/domain/common.puml).
+
 Требования: ФТ-2, ФТ-3, ФТ-8, ФТ-9 из [requirements.md](../requirements.md).
+
 Зависимости: только `java.*`.
 
 ## Назначение

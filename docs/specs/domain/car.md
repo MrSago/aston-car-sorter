@@ -1,7 +1,9 @@
 # ТЗ: сущность `Car` (`domain.car`)
 
 Диаграмма: [`domain/car.puml`](../../diagrams/src/domain/car.puml).
+
 Требования: ФТ-1, ФТ-2, ФТ-8, ФТ-9 из [requirements.md](../requirements.md).
+
 Зависимости: `domain`, `domain.field`.
 
 ## Назначение
