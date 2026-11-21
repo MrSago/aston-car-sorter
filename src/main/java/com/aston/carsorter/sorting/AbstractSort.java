@@ -14,7 +14,7 @@ abstract class AbstractSort<T> implements SortStrategy<T> {
         customSort(list, comparator);
     }
 
-    final void swap(CustomList<T> list, int i, int j){
+    protected final void swap(CustomList<T> list, int i, int j){
         T temp = list.set(i, list.get(j));
         list.set(j, temp);
     }
