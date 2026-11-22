@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Objects;
 import java.util.RandomAccess;
 
-public class CustomList<T> extends AbstractList<T> implements RandomAccess {
+public final class CustomList<T> extends AbstractList<T> implements RandomAccess {
 
     private static final int DEFAULT_CAPACITY = 10;
 
@@ -20,7 +20,10 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
         Object[] copy = source.toArray();
         size = copy.length;
         elements = new Object[Math.max(size, DEFAULT_CAPACITY)];
-        System.arraycopy(copy, 0, elements, 0, size);
+
+        for (int i = 0; i < size; i++) {
+            elements[i] = copy[i];
+        }
     }
 
     @Override
@@ -42,7 +45,10 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
         Objects.checkIndex(index, size + 1);
         modCount++;
         ensureCapacity(size + 1);
-        System.arraycopy(elements, index, elements, index + 1, size - index);
+
+        for (int i = size; i > index; i--) {
+            elements[i] = elements[i - 1];
+        }
         elements[index] = element;
         size++;
     }
@@ -52,7 +58,10 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
         Objects.checkIndex(index, size);
         modCount++;
         T removed = elementAt(index);
-        System.arraycopy(elements, index + 1, elements, index, size - index - 1);
+
+        for (int i = index; i < size - 1; i++) {
+            elements[i] = elements[i + 1];
+        }
         elements[--size] = null;
         return removed;
     }
@@ -65,7 +74,8 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
     @Override
     public void clear() {
         modCount++;
-        for (int i = size; i < size; i++) {
+
+        for (int i = 0; i < size; i++) {
             elements[i] = null;
         }
         size = 0;
@@ -73,8 +83,11 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
 
     @Override
     public Object[] toArray() {
+
         Object[] copy = new Object[size];
-        System.arraycopy(elements, 0, copy, 0, size);
+        for (int i = 0; i < size; i++) {
+            copy[i] = elements[i];
+        }
         return copy;
     }
 
@@ -83,7 +96,11 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
         Objects.checkFromToIndex(from, to, size);
         modCount++;
         int removed = to - from;
-        System.arraycopy(elements, to, elements, from, size - to);
+
+        for (int i = from; i < size - removed; i++) {
+            elements[i] = elements[i + removed];
+        }
+
         for (int i = size - removed; i < size; i++) {
             elements[i] = null;
         }
@@ -106,8 +123,6 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
         }
 
         long grown;
-        // Мягкая формула увеличения размерности массива,
-        // маленькие массивы растут быстро, большие медленней
         if (oldCapacity < 256) {
             grown = (long) oldCapacity * 2;
         } else {
@@ -122,7 +137,10 @@ public class CustomList<T> extends AbstractList<T> implements RandomAccess {
         int capacity = (int) newCapacity;
 
         Object[] newElements = new Object[capacity];
-        System.arraycopy(elements, 0, newElements, 0, oldCapacity);
+
+        for (int i = 0; i < oldCapacity; i++) {
+            newElements[i] = elements[i];
+        }
 
         elements = newElements;
     }
