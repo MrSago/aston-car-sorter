@@ -5,7 +5,7 @@ import com.aston.sorter.exceptions.ValidationException;
 public final class UserValidator {
     public static final int MAX_NAME_LENGTH = 100;
 
-    private UserValidator() { }
+    private UserValidator() {}
 
     public static void validateName(String name) {
         if (name == null || name.trim().isEmpty()) {

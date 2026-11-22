@@ -1,9 +1,7 @@
 package com.aston.carsorter.domain.user;
 
-
-import java.util.regex.Pattern;
-
 import com.aston.sorter.exceptions.ValidationException;
+import java.util.regex.Pattern;
 
 public record Email(String value) {
     public static final int MAX_LENGTH = 254;

@@ -9,7 +9,7 @@ public final class CarValidator {
     public static final int MIN_YEAR = 1886;
     public static final int MAX_YEAR = 2100;
 
-    private CarValidator() { }
+    private CarValidator() {}
 
     public static void validate(String model, int power, int year) {
         if (model == null || model.trim().isEmpty()) {
@@ -19,10 +19,12 @@ public final class CarValidator {
             throw new ValidationException("model", "Модель длиннее 100 символов");
         }
         if (power < MIN_POWER || power > MAX_POWER) {
-            throw new ValidationException("power", String.format("Мощность должна быть от 1 до 2000, получено: %d", power));
+            throw new ValidationException(
+                    "power", String.format("Мощность должна быть от 1 до 2000, получено: %d", power));
         }
         if (year < MIN_YEAR || year > MAX_YEAR) {
-            throw new ValidationException("year", String.format("Год выпуска должен быть от 1886 до 2100, получено: %d", year));
+            throw new ValidationException(
+                    "year", String.format("Год выпуска должен быть от 1886 до 2100, получено: %d", year));
         }
     }
 }

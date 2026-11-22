@@ -3,9 +3,8 @@ package com.aston.carsorter.domain.user;
 import java.util.Comparator;
 
 public record User(String name, Email email, PasswordHash password) implements Comparable<User> {
-    
-    private static final Comparator<User> NATURAL_ORDER = Comparator
-            .comparing(User::name)
+
+    private static final Comparator<User> NATURAL_ORDER = Comparator.comparing(User::name)
             .thenComparing(u -> u.email().value())
             .thenComparing(u -> u.password().value());
 
@@ -33,7 +32,7 @@ public record User(String name, Email email, PasswordHash password) implements C
         private Email email;
         private PasswordHash password;
 
-        private Builder() { }
+        private Builder() {}
 
         public Builder name(String name) {
             this.name = name;
