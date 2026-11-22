@@ -1,9 +1,10 @@
 package com.aston.carsorter.domain.user;
 
-import com.aston.sorter.exceptions.ValidationException;
+import com.aston.carsorter.domain.ValidationException;
 import java.util.regex.Pattern;
 
 public record Email(String value) {
+
     public static final int MAX_LENGTH = 254;
     private static final Pattern PATTERN = Pattern.compile("[^@\\s;]+@[^@\\s;.]+(\\.[^@\\s;.]+)+");
 

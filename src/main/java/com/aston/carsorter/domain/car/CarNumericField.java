@@ -1,4 +1,4 @@
-package com.aston.carsorter.model.car;
+package com.aston.carsorter.domain.car;
 
 import com.aston.carsorter.domain.field.NumericField;
 import java.util.function.ToIntFunction;

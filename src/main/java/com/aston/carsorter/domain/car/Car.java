@@ -1,6 +1,5 @@
-package com.aston.carsorter.model.car;
+package com.aston.carsorter.domain.car;
 
-import com.aston.validators.CarValidator;
 import java.util.Comparator;
 
 public record Car(String model, int power, int year) implements Comparable<Car> {

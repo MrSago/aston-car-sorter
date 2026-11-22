@@ -1,6 +1,6 @@
-package com.aston.validators;
+package com.aston.carsorter.domain.user;
 
-import com.aston.sorter.exceptions.ValidationException;
+import com.aston.carsorter.domain.ValidationException;
 
 public final class UserValidator {
 

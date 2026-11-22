@@ -28,6 +28,7 @@ public record User(String name, Email email, PasswordHash password) implements C
     }
 
     public static final class Builder {
+
         private String name;
         private Email email;
         private PasswordHash password;

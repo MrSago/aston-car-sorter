@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.function.ToIntFunction;
 
 public interface NumericField<T> extends SortField<T> {
+
     ToIntFunction<T> key();
 
     @Override
