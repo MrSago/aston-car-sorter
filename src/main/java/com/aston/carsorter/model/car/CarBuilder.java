@@ -1,6 +1,6 @@
-package com.aston.carsorter.model;
+package com.aston.carsorter.model.car;
 
-import com.aston.carsorter.validators.CarValidator;
+import com.aston.validators.CarValidator;
 
 public class CarBuilder {
 	private int power;
