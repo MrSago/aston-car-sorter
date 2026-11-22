@@ -1,0 +1,93 @@
+@startuml user
+!include ../common/style.iuml
+!includesub ../common/external.iuml!COMPARABLE
+!includesub ../common/external.iuml!VALIDATION
+!includesub ../common/external.iuml!FIELDS
+left to right direction
+title Домен: User (com.aston.carsorter.domain.user)
+
+package com.aston.carsorter.domain.user {
+    class User <<record>> {
+        + name() : String
+        + email() : Email
+        + password() : PasswordHash
+        + compareTo(other : User) : int
+        {static} + builder() : User.Builder
+    }
+
+    class "User.Builder" as UserBuilder {
+        + name(name : String) : User.Builder
+        + email(email : String) : User.Builder
+        + password(password : PasswordHash) : User.Builder
+        + build() : User
+    }
+
+    class Email <<record>> {
+        + value() : String
+    }
+
+    class PasswordHash <<record>> {
+        + value() : String
+        + toString() : String
+    }
+
+    interface PasswordHasher {
+        + hash(raw : String) : PasswordHash
+    }
+
+    class UserValidator <<utility>> {
+        {static} + validateName(name : String) : void
+    }
+
+    enum UserSortField {
+        ALL
+        NAME
+        EMAIL
+        PASSWORD
+        + comparator() : Comparator<User>
+    }
+}
+
+User ..|> Comparable
+User +-- UserBuilder
+User *-- Email
+User *-- PasswordHash
+User ..> UserValidator : compact constructor
+UserValidator ..> ValidationException : throws
+Email ..> ValidationException : throws
+PasswordHasher ..> PasswordHash : creates
+UserSortField ..|> SortField
+UserSortField ..> User
+
+note bottom of PasswordHash
+    Хранит пароль после ROT13, не исходный текст.
+    toString() возвращает маску,
+    поэтому User.toString() не раскрывает его.
+    equals и hashCode генерирует record.
+end note
+
+note bottom of UserSortField
+    PASSWORD сортирует по строке хеша:
+    проект учебный, хеш показывается
+    в колонке "Хеш пароля".
+    Числовых полей нет, поэтому
+    UserNumericField не существует,
+    и чётная сортировка для User недоступна.
+end note
+
+note bottom of PasswordHasher
+    Реализация - Rot13PasswordHasher
+    в infrastructure.security.
+    Домен не зависит от алгоритма:
+    его можно заменить в App.
+    Входа по паролю нет, поэтому нет и matches().
+end note
+
+legend bottom left
+<b>User</b>
+Естественный порядок:
+name, email, password.value.
+Последний ключ делает порядок
+согласованным с equals.
+endlegend
+@enduml

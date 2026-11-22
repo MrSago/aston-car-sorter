@@ -1,0 +1,54 @@
+@startuml sorting
+!include ../common/style.iuml
+title Сортировка (com.aston.carsorter.sorting)
+
+package com.aston.carsorter.sorting {
+    interface Sorter<T> <<functional>> {
+        + sort(items : List<T>, order : Comparator<? super T>) : void
+    }
+
+    enum SortAlgorithm {
+        BUBBLE
+        MERGE
+        + <T> sorter() : Sorter<T>
+    }
+
+    class BubbleSorter<T>
+    class MergeSorter<T>
+
+    class EvenOnlySorter<T> {
+        + EvenOnlySorter(delegate : Sorter<T>, key : ToIntFunction<? super T>)
+        + sort(items : List<T>, order : Comparator<? super T>) : void
+    }
+}
+
+BubbleSorter ..|> Sorter
+MergeSorter ..|> Sorter
+EvenOnlySorter ..|> Sorter
+SortAlgorithm ..> BubbleSorter : creates
+SortAlgorithm ..> MergeSorter : creates
+
+note right of EvenOnlySorter
+    Декоратор: сам является Sorter<T>
+    и оборачивает другой Sorter<T>.
+    Берёт элементы с чётным key, сортирует
+    их делегатом и возвращает на позиции
+    чётных. Нечётные остаются на месте.
+    Работает с любым алгоритмом
+    и любым направлением.
+end note
+
+note bottom of Sorter
+    List::sort тоже является Sorter<T>
+    и служит эталоном в тестах.
+    Все реализации стабильны.
+    Добавление новых сущностей
+    не требует изменений в пакете.
+end note
+
+note top of SortAlgorithm
+    Выбирает пользователь на вкладке.
+    Один набор алгоритмов для всех сущностей.
+    List::sort в список не входит.
+end note
+@enduml
