@@ -1,0 +1,19 @@
+package com.aston.carsorter.domain.user;
+
+import com.aston.carsorter.domain.ValidationException;
+import java.util.regex.Pattern;
+
+public record Email(String value) {
+
+    public static final int MAX_LENGTH = 254;
+    private static final Pattern PATTERN = Pattern.compile("[^@\\s;]+@[^@\\s;.]+(\\.[^@\\s;.]+)+");
+
+    public Email {
+        if (value == null || value.isBlank()) {
+            throw new ValidationException("email", "Почта не может быть пустой");
+        }
+        if (value.length() > MAX_LENGTH || !PATTERN.matcher(value).matches()) {
+            throw new ValidationException("email", "Некорректная почта: " + value);
+        }
+    }
+}
