@@ -1,5 +1,6 @@
 package com.aston.carsorter.domain.user;
 
+import com.aston.carsorter.domain.ValidationException;
 import java.util.regex.Pattern;
 
 public record Email(String value) {
