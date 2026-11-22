@@ -1,0 +1,115 @@
+@startuml
+!include ../common/style.iuml
+!includesub ../common/external.iuml!FIELDS
+!includesub ../common/external.iuml!SORTER
+!includesub ../common/external.iuml!COUNTER
+left to right direction
+title Сервис и порты (com.aston.carsorter.application)
+
+package com.aston.carsorter.application {
+  class ItemService<T> {
+    + ItemService(source : ItemSource<T>, sink : ItemSink<T>, counter : ParallelCounter)
+    + load(request : LoadRequest) : LoadResult<T>
+    + sort(items : List<T>, request : SortRequest<T>) : List<T>
+    + save(items : List<T>) : void
+    + count(items : List<T>, element : T, field : SortField<T>) : int
+  }
+
+  class SortRequest<T> <<record>> {
+    + field() : SortField<T>
+    + direction() : SortDirection
+    + algorithm() : SortAlgorithm
+    + evenOnly() : boolean
+  }
+
+  class SortOptions<T> <<record>> {
+    + fields() : List<SortField<T>>
+    + defaultField() : SortField<T>
+  }
+
+  enum SortDirection {
+    ASCENDING
+    DESCENDING
+    + <T> apply(order : Comparator<T>) : Comparator<T>
+  }
+}
+
+package com.aston.carsorter.application.port {
+  interface ItemSource<T> {
+    + load(request : LoadRequest) : LoadResult<T>
+  }
+
+  interface ItemSink<T> {
+    + append(items : List<T>) : void
+  }
+
+  interface LoadRequest <<sealed>>
+
+  class "LoadRequest.FromFile" as FromFile <<record>> {
+    + path() : Path
+  }
+
+  class "LoadRequest.Generated" as Generated <<record>> {
+    + count() : int
+  }
+
+  class "LoadRequest.Manual" as Manual <<record>> {
+    + text() : String
+  }
+
+  class LoadResult<T> <<record>> {
+    + items() : List<T>
+    + errors() : List<LineError>
+  }
+
+  class LineError <<record>> {
+    + line() : int
+    + message() : String
+  }
+
+  class DataLoadException
+  class DataSaveException
+}
+
+ItemService --> ItemSource
+ItemService --> ItemSink
+ItemService --> ParallelCounter
+ItemService ..> SortRequest
+ItemService ..> Sorter
+SortRequest --> SortField
+SortRequest --> SortDirection
+SortRequest --> SortAlgorithm
+SortOptions --> SortField
+
+FromFile ..|> LoadRequest
+Generated ..|> LoadRequest
+Manual ..|> LoadRequest
+ItemSource ..> LoadRequest
+ItemSource ..> LoadResult : returns
+LoadResult *-- "*" LineError
+ItemSource ..> DataLoadException : throws
+ItemSink ..> DataSaveException : throws
+
+note right of ItemService
+  Один сервис на все сущности.
+  sort возвращает новый отсортированный список,
+  вход не меняется; при evenOnly упорядочиваются
+  только элементы с чётным ключом поля.
+  count - число элементов, совпадающих
+  с element по полю, через ParallelCounter (Доп. 4).
+  SortRequest отклоняет evenOnly для поля,
+  которое не NumericField.
+end note
+
+note right of ItemSink
+  Порты реализует infrastructure.io:
+  сервис не знает о файлах.
+  ItemSink дописывает в конец файла
+  (Доп. 2). DataLoadException - источник
+  недоступен целиком.
+  LoadRequest - ровно три варианта.
+  Generated требует count больше 0.
+  Строки с ошибками попадают в errors
+  с номером строки, остальные загружаются.
+end note
+@enduml
