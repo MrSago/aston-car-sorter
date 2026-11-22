@@ -1,4 +1,4 @@
-package com.aston.sorter.exceptions;
+package com.aston.validators;
 
 public final class UserValidator {
     public static final int MAX_NAME_LENGTH = 100;
