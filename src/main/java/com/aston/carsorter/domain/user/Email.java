@@ -9,11 +9,11 @@ public record Email(String value) {
     private static final Pattern PATTERN = Pattern.compile("[^@\\s;]+@[^@\\s;.]+(\\.[^@\\s;.]+)+");
 
     public Email {
-        if (value == null || value.trim().isEmpty()) {
+        if (value == null || value.isBlank()) {
             throw new ValidationException("email", "Почта не может быть пустой");
         }
         if (value.length() > MAX_LENGTH || !PATTERN.matcher(value).matches()) {
-            throw new ValidationException("email", String.format("Некорректная почта: \"%s\"", value));
+            throw new ValidationException("email", "Некорректная почта: " + value);
         }
     }
 }

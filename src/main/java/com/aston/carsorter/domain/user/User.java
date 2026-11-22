@@ -1,5 +1,6 @@
 package com.aston.carsorter.domain.user;
 
+import com.aston.carsorter.domain.ValidationException;
 import java.util.Comparator;
 
 public record User(String name, Email email, PasswordHash password) implements Comparable<User> {
@@ -11,10 +12,10 @@ public record User(String name, Email email, PasswordHash password) implements C
     public User {
         UserValidator.validateName(name);
         if (email == null) {
-            throw new com.aston.carsorter.domain.ValidationException("email", "Почта обязательна");
+            throw new ValidationException("email", "Почта обязательна");
         }
         if (password == null) {
-            throw new com.aston.carsorter.domain.ValidationException("password", "Пароль обязателен");
+            throw new ValidationException("password", "Пароль обязателен");
         }
     }
 

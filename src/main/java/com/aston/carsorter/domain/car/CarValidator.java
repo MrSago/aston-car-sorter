@@ -17,7 +17,7 @@ public final class CarValidator {
             throw new ValidationException("model", "Модель не может быть пустой");
         }
         if (model.length() > MAX_MODEL_LENGTH) {
-            throw new ValidationException("model", "Модель длиннее " + MAX_POWER + " символов");
+            throw new ValidationException("model", "Модель длиннее " + MAX_MODEL_LENGTH + " символов");
         }
         if (power < MIN_POWER || power > MAX_POWER) {
             throw new ValidationException(

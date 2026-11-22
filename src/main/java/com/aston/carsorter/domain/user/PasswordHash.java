@@ -5,7 +5,7 @@ import com.aston.carsorter.domain.ValidationException;
 public record PasswordHash(String value) {
 
     public PasswordHash {
-        if (value == null || value.trim().isEmpty()) {
+        if (value == null || value.isBlank()) {
             throw new ValidationException("password", "Хеш пароля не может быть пустым");
         }
     }

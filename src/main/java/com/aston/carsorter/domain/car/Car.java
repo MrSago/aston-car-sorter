@@ -21,6 +21,7 @@ public record Car(String model, int power, int year) implements Comparable<Car> 
     }
 
     public static final class Builder {
+
         private String model;
         private int power;
         private int year;
