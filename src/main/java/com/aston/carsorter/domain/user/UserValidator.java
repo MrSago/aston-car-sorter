@@ -1,7 +1,5 @@
 package com.aston.carsorter.domain.user;
 
-import com.aston.carsorter.domain.ValidationException;
-
 public final class UserValidator {
 
     public static final int MAX_NAME_LENGTH = 100;

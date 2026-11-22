@@ -1,7 +1,5 @@
 package com.aston.carsorter.domain.user;
 
-import com.aston.carsorter.domain.ValidationException;
-
 public record PasswordHash(String value) {
 
     public PasswordHash {

@@ -1,6 +1,5 @@
 package com.aston.carsorter.domain.user;
 
-import com.aston.carsorter.domain.ValidationException;
 import java.util.Comparator;
 
 public record User(String name, Email email, PasswordHash password) implements Comparable<User> {

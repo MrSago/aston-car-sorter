@@ -1,6 +1,6 @@
 package com.aston.carsorter.domain.car;
 
-import com.aston.carsorter.domain.ValidationException;
+import com.aston.carsorter.domain.user.ValidationException;
 
 public final class CarValidator {
 

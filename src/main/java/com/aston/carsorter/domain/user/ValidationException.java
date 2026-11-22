@@ -1,4 +1,4 @@
-package com.aston.carsorter.domain;
+package com.aston.carsorter.domain.user;
 
 public final class ValidationException extends RuntimeException {
 
