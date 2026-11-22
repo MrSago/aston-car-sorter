@@ -3,6 +3,7 @@ package com.aston.validators;
 import com.aston.sorter.exceptions.ValidationException;
 
 public final class CarValidator {
+
     public static final int MAX_MODEL_LENGTH = 100;
     public static final int MIN_POWER = 1;
     public static final int MAX_POWER = 2000;
@@ -12,19 +13,19 @@ public final class CarValidator {
     private CarValidator() {}
 
     public static void validate(String model, int power, int year) {
-        if (model == null || model.trim().isEmpty()) {
+        if (model == null || model.isBlank()) {
             throw new ValidationException("model", "Модель не может быть пустой");
         }
         if (model.length() > MAX_MODEL_LENGTH) {
-            throw new ValidationException("model", "Модель длиннее 100 символов");
+            throw new ValidationException("model", "Модель длиннее " + MAX_POWER + " символов");
         }
         if (power < MIN_POWER || power > MAX_POWER) {
             throw new ValidationException(
-                    "power", String.format("Мощность должна быть от 1 до 2000, получено: %d", power));
+                    "power", "Мощность должна быть от " + MIN_POWER + " до " + MAX_POWER + ", получено: " + power);
         }
         if (year < MIN_YEAR || year > MAX_YEAR) {
             throw new ValidationException(
-                    "year", String.format("Год выпуска должен быть от 1886 до 2100, получено: %d", year));
+                    "year", "Год выпуска должен быть от " + MIN_YEAR + " до " + MAX_YEAR + ", получено: " + year);
         }
     }
 }
