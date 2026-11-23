@@ -20,10 +20,12 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
         Object[] copy = source.toArray();
         size = copy.length;
         elements = new Object[Math.max(size, DEFAULT_CAPACITY)];
+        System.arraycopy(copy, 0, elements, 0, size);
+    }
 
-        for (int i = 0; i < size; i++) {
-            elements[i] = copy[i];
-        }
+    @Override
+    public int size() {
+        return size;
     }
 
     @Override
@@ -43,12 +45,11 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
     @Override
     public void add(int index, T element) {
         Objects.checkIndex(index, size + 1);
-        modCount++;
-        ensureCapacity(size + 1);
 
-        for (int i = size; i > index; i--) {
-            elements[i] = elements[i - 1];
-        }
+        ensureCapacity(size + 1);
+        modCount++;
+
+        System.arraycopy(elements, index, elements, index + 1, size - index);
         elements[index] = element;
         size++;
     }
@@ -57,24 +58,20 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
     public T remove(int index) {
         Objects.checkIndex(index, size);
         modCount++;
-        T removed = elementAt(index);
 
-        for (int i = index; i < size - 1; i++) {
-            elements[i] = elements[i + 1];
+        T removed = elementAt(index);
+        int numMoved = size - index - 1;
+        if (numMoved > 0) {
+            System.arraycopy(elements, index + 1, elements, index, numMoved);
         }
         elements[--size] = null;
-        return removed;
-    }
 
-    @Override
-    public int size() {
-        return size;
+        return removed;
     }
 
     @Override
     public void clear() {
         modCount++;
-
         for (int i = 0; i < size; i++) {
             elements[i] = null;
         }
@@ -83,11 +80,8 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
 
     @Override
     public Object[] toArray() {
-
         Object[] copy = new Object[size];
-        for (int i = 0; i < size; i++) {
-            copy[i] = elements[i];
-        }
+        System.arraycopy(elements, 0, copy, 0, size);
         return copy;
     }
 
@@ -95,10 +89,12 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
     protected void removeRange(int from, int to) {
         Objects.checkFromToIndex(from, to, size);
         modCount++;
-        int removed = to - from;
 
-        for (int i = from; i < size - removed; i++) {
-            elements[i] = elements[i + removed];
+        int removed = to - from;
+        int numMoved = size - to;
+
+        if (numMoved > 0) {
+            System.arraycopy(elements, to, elements, from, numMoved);
         }
 
         for (int i = size - removed; i < size; i++) {
@@ -114,7 +110,7 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
 
     private void ensureCapacity(int required) {
         if (required < 0) {
-            throw new IllegalArgumentException("Отрицательное значение емкости: " + required);
+            throw new IllegalArgumentException("Отрицательное значение ёмкости: " + required);
         }
 
         int oldCapacity = elements.length;
@@ -122,26 +118,13 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
             return;
         }
 
-        long grown;
-        if (oldCapacity < 256) {
-            grown = (long) oldCapacity * 2;
-        } else {
-            grown = oldCapacity + ((oldCapacity + 768L) >> 2);
+        int newCapacity = oldCapacity * 2;
+        if (newCapacity < required) {
+            newCapacity = required;
         }
 
-        long newCapacity = Math.max(required, grown);
-        if (newCapacity > Integer.MAX_VALUE - 10L) {
-            throw new OutOfMemoryError("Требуемый размер массива слишком большой");
-        }
-
-        int capacity = (int) newCapacity;
-
-        Object[] newElements = new Object[capacity];
-
-        for (int i = 0; i < oldCapacity; i++) {
-            newElements[i] = elements[i];
-        }
-
+        Object[] newElements = new Object[newCapacity];
+        System.arraycopy(elements, 0, newElements, 0, size);
         elements = newElements;
     }
 }
