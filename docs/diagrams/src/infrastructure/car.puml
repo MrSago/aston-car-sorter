@@ -1,0 +1,36 @@
+@startuml
+!include ../common/style.iuml
+!includesub ../common/external.iuml!IO
+!includesub ../common/external.iuml!CAR
+left to right direction
+title Адаптеры Car (com.aston.carsorter.infrastructure.car)
+
+package com.aston.carsorter.infrastructure.car {
+  class CarLineCodec {
+    + parse(line : String) : Car
+    + format(car : Car) : String
+  }
+  class RandomCarGenerator {
+    + RandomCarGenerator(random : RandomGenerator)
+    + next() : Car
+  }
+}
+
+CarLineCodec ..|> LineCodec : <Car>
+RandomCarGenerator ..|> Generator : <Car>
+CarLineCodec ..> LineFields : split, parseInt, join
+CarLineCodec ..> Car : parse, format
+RandomCarGenerator ..> Car : creates
+
+legend bottom left
+  <b>CarLineCodec</b>
+  model;power;year - порядок компонентов Car.
+  Один кодек для файла и ручного ввода.
+  Ошибки разбора - ValidationException
+  с именем поля: line, power, year.
+  <b>RandomCarGenerator</b>
+  Даёт только валидные автомобили.
+  При одном seed даёт одну
+  и ту же последовательность.
+endlegend
+@enduml
