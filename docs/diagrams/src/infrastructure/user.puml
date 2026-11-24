@@ -1,0 +1,61 @@
+@startuml
+!include ../common/style.iuml
+!includesub ../common/external.iuml!IO
+!includesub ../common/external.iuml!USER
+!includesub ../common/external.iuml!PASSWORD_HASHER
+left to right direction
+title Адаптеры User и хеширование (com.aston.carsorter.infrastructure)
+
+package com.aston.carsorter.infrastructure.user {
+  class UserStorageCodec {
+    + parse(line : String) : User
+    + format(user : User) : String
+  }
+  class UserInputParser {
+    + UserInputParser(hasher : PasswordHasher)
+    + parse(line : String) : User
+  }
+  class RandomUserGenerator {
+    + RandomUserGenerator(random : RandomGenerator, hasher : PasswordHasher)
+    + next() : User
+  }
+}
+
+package com.aston.carsorter.infrastructure.security {
+  class Rot13PasswordHasher {
+    + hash(raw : String) : PasswordHash
+  }
+}
+
+UserStorageCodec ..|> LineCodec : <User>
+UserInputParser ..|> LineParser : <User>
+RandomUserGenerator ..|> Generator : <User>
+UserInputParser --> PasswordHasher : hash()
+RandomUserGenerator --> PasswordHasher : hash()
+Rot13PasswordHasher ..|> PasswordHasher
+UserStorageCodec ..> LineFields : split, join
+UserInputParser ..> LineFields : split
+UserStorageCodec ..> User : parse, format
+UserInputParser ..> User : creates
+RandomUserGenerator ..> User : creates
+
+legend bottom left
+  <b>UserStorageCodec</b>
+  name;email;пароль после ROT13
+  В файл пишется только хеш.
+  <b>UserInputParser</b>
+  Ручной ввод: name;email;password.
+  Пароль сразу хешируется через hash().
+  <b>RandomUserGenerator</b>
+  Пароль - случайные 8..12
+  латинских букв и цифр,
+  хешируется тем же hash().
+  <b>Rot13PasswordHasher</b>
+  ROT13:
+  латинские буквы сдвигаются на 13 позиций
+  по кругу с сохранением регистра,
+  остальные символы не меняются.
+  Обратим: повторное применение
+  возвращает пароль. Только для учёбы.
+endlegend
+@enduml
