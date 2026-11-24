@@ -1,0 +1,76 @@
+@startuml
+!include ../common/style.iuml
+!includesub ../common/external.iuml!PORTS
+left to right direction
+title Обобщённый ввод-вывод (com.aston.carsorter.infrastructure.io)
+
+package com.aston.carsorter.infrastructure.io {
+  interface LineParser<T> {
+    + parse(line : String) : T
+  }
+
+  interface LineFormatter<T> {
+    + format(item : T) : String
+  }
+
+  interface LineCodec<T>
+
+  interface Generator<T> {
+    + next() : T
+  }
+
+  class LineFields <<utility>> {
+    {static} + SEPARATOR : String = ";"
+    {static} + split(line : String, expected : int) : String[]
+    {static} + parseInt(value : String, field : String, label : String) : int
+    {static} + join(values : String...) : String
+  }
+
+  class DefaultItemSource<T> {
+    + DefaultItemSource(storageParser : LineParser<T>, inputParser : LineParser<T>, generator : Generator<T>)
+    + load(request : LoadRequest) : LoadResult<T>
+  }
+
+  class FileItemSink<T> {
+    + FileItemSink(path : Path, formatter : LineFormatter<T>)
+    + append(items : List<T>) : void
+  }
+}
+
+LineCodec --|> LineParser
+LineCodec --|> LineFormatter
+
+DefaultItemSource ..|> ItemSource
+FileItemSink ..|> ItemSink
+
+DefaultItemSource --> "2" LineParser : storageParser,\ninputParser
+DefaultItemSource --> Generator
+DefaultItemSource ..> LoadRequest
+DefaultItemSource ..> LoadResult : creates
+FileItemSink --> LineFormatter
+
+legend bottom left
+  <b>DefaultItemSource</b>
+  FromFile читается storageParser,
+  Manual разбирается inputParser,
+  Generated вызывает generator count раз.
+  Для Car оба парсера - один CarLineCodec.
+  Файл и текст разбираются одинаково:
+  пустые строки пропускаются,
+  ValidationException становится LineError
+  с номером строки. Файл читается в UTF-8;
+  если его нет или он не читается -
+  DataLoadException.
+  <b>FileItemSink</b>
+  Дописывает строки в конец файла
+  в UTF-8 (Доп. 2) и создаёт файл, если его нет.
+  Формат тот же, что читает storageParser,
+  без заголовков: файл результатов
+  можно загрузить снова.
+  Ошибка записи - DataSaveException.
+  <b>LineParser</b>
+  Любая ошибка строки - неверное число
+  частей, не число, невалидное значение -
+  ValidationException с именем поля.
+endlegend
+@enduml
