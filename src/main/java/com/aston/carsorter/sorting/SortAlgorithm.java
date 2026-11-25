@@ -1,15 +1,22 @@
 package com.aston.carsorter.sorting;
 
 public enum SortAlgorithm {
-    BUBBLE,
-    QUICK,
-    INSERTION;
+    BUBBLE(BubbleSorter::new),
+    QUICK(QuickSorter::new),
+    INSERTION(InsertionSorter::new);
+
+    @FunctionalInterface
+    private interface SorterFactory {
+        <T> Sorter<T> create();
+    }
+
+    private final SorterFactory factory;
+
+    SortAlgorithm(SorterFactory factory) {
+        this.factory = factory;
+    }
 
     public <T> Sorter<T> sorter() {
-        return switch (this) {
-            case BUBBLE -> new BubbleSorter<>();
-            case QUICK -> new QuickSorter<>();
-            case INSERTION -> new InsertionSorter<>();
-        };
+        return factory.create();
     }
 }
