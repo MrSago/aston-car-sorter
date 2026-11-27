@@ -110,7 +110,7 @@ public final class CustomList<T> extends AbstractList<T> implements RandomAccess
 
     private void ensureCapacity(int required) {
         if (required < 0) {
-            throw new IllegalArgumentException("отрицательное значение ёмкости: " + required);
+            throw new IllegalArgumentException("Отрицательное значение ёмкости: " + required);
         }
 
         int oldCapacity = elements.length;
