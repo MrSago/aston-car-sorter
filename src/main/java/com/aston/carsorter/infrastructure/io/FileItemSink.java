@@ -1,4 +1,3 @@
-// Дописывает элементы в файл в формате, заданном форматтером.
 package com.aston.carsorter.infrastructure.io;
 
 import com.aston.carsorter.application.port.DataSaveException;

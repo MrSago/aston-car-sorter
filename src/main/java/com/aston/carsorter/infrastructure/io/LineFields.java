@@ -1,4 +1,3 @@
-// Общие операции с полями строкового формата, разделёнными точкой с запятой.
 package com.aston.carsorter.infrastructure.io;
 
 import com.aston.carsorter.domain.ValidationException;
@@ -13,7 +12,8 @@ public final class LineFields {
         String[] fields = line.split(SEPARATOR, -1);
         if (fields.length != expected) {
             throw new ValidationException(
-                    "line", "Ожидается полей через \";\": " + expected + ", получено: " + fields.length);
+                    "line",
+                    "Ожидается полей через \"" + SEPARATOR + "\": " + expected + ", получено: " + fields.length);
         }
         for (int i = 0; i < fields.length; i++) {
             fields[i] = fields[i].strip();

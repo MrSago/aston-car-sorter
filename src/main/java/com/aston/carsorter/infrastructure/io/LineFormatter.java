@@ -1,4 +1,3 @@
-// Задаёт строковый формат объекта для хранения.
 package com.aston.carsorter.infrastructure.io;
 
 @FunctionalInterface
