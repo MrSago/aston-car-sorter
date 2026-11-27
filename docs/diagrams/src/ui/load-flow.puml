@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+hide footbox
+title Загрузка: потоки и ошибки строк
+
+actor Пользователь as user
+participant "EntityPaneController<T>" as view
+participant "EntityViewModel<T>" as vm
+queue "background" as bg
+participant "ItemService<T>" as service
+participant "DefaultItemSource<T>" as source
+queue "ui\n(Platform::runLater)" as ui
+
+user -> view : "Загрузить"
+view -> vm : load()
+vm -> vm : request = FromFile | Generated | Manual\nbusy = true
+vm -> bg : execute(...)
+activate bg
+bg -> service : load(request)
+service -> source : load(request)
+source -> source : switch (request)\nразбор строк
+alt файл прочитан
+  source --> service : LoadResult(items, errors)
+  service --> bg : LoadResult
+  bg -> ui : execute(...)
+  ui -> vm : items.setAll(result.items())\nsorted = false\nstatus = "Загружено 997, пропущено 3: строки 4, 17, 90"\nbusy = false
+else файла нет или он не читается
+  source --> service : DataLoadException
+  service --> bg : DataLoadException
+  bg -> ui : execute(...)
+  ui -> vm : status = текст ошибки\nbusy = false
+end
+deactivate bg
+
+note over vm, ui
+  При ошибке items не меняется,
+  а sorted остаётся прежним.
+end note
+@enduml
