@@ -1,20 +1,15 @@
 package com.aston.carsorter.infrastructure.car;
 
 import com.aston.carsorter.domain.car.Car;
+import com.aston.carsorter.infrastructure.io.Generator;
 import java.time.Year;
 import java.util.List;
 import java.util.Objects;
-import java.util.Random;
-import java.util.stream.Stream;
+import java.util.random.RandomGenerator;
 
-public final class JdmCarRandomGenerator implements Function<Random, Car> {
-
-    private static final int MIN_YEAR = 1886;
-    private static final int MIN_POWER = 64;
-    private static final int MAX_POWER = 1000;
+public final class JdmCarRandomGenerator implements Generator<Car> {
 
     private static final List<String> JDM_MODELS = List.of(
-            // Nissan
             "Nissan Skyline GT-R R32",
             "Nissan Skyline GT-R R33 V-Spec",
             "Nissan Skyline GT-R R34 V-Spec II",
@@ -77,15 +72,23 @@ public final class JdmCarRandomGenerator implements Function<Random, Car> {
             "Suzuki Alto Works RS/Z",
             "Suzuki Swift Sport (ZC33S)",
             "Lexus LFA");
+    private static final int MIN_YEAR = 1886;
+    private static final int MIN_POWER = 64;
+    private static final int MAX_POWER = 1000;
+
+    private final RandomGenerator random;
+
+    public JdmCarRandomGenerator(RandomGenerator random) {
+        this.random = Objects.requireNonNull(random, "random");
+    }
 
     @Override
-    public Car apply(Random random) {
-        Objects.requireNonNull(random, "экземпляр Random не может быть null");
+    public Car next() {
         int currentYear = Year.now().getValue();
         String model = JDM_MODELS.get(random.nextInt(JDM_MODELS.size()));
-        int year = MIN_YEAR + random.nextInt(currentYear - MIN_YEAR + 1);
-        int power = MIN_POWER + random.nextInt(MAX_POWER - MIN_POWER + 1);
+        int power = random.nextInt(MIN_POWER, MAX_POWER + 1);
+        int year = random.nextInt(MIN_YEAR, currentYear + 1);
 
-        return new Car.Builder().model(model).year(year).power(power).build();
+        return Car.builder().model(model).year(year).power(power).build();
     }
 }
