@@ -30,8 +30,7 @@ class DefaultItemSourceTest {
     void fileSkipsBlankAndInvalidLinesWithoutLosingLineNumbers() throws IOException {
         Path file = tempDir.resolve("numbers.txt");
         Files.writeString(file, "1\n\n  2  \nabc\n3\nx", StandardCharsets.UTF_8);
-        DefaultItemSource<Integer> source =
-                new DefaultItemSource<>(numberParser(), numberParser(), () -> 0);
+        DefaultItemSource<Integer> source = new DefaultItemSource<>(numberParser(), numberParser(), () -> 0);
 
         LoadResult<Integer> result = source.load(new LoadRequest.FromFile(file));
 
@@ -46,8 +45,7 @@ class DefaultItemSourceTest {
     @Test
     void missingFileReportsExactMessage() {
         Path file = tempDir.resolve("missing.txt");
-        DefaultItemSource<Integer> source =
-                new DefaultItemSource<>(numberParser(), numberParser(), () -> 0);
+        DefaultItemSource<Integer> source = new DefaultItemSource<>(numberParser(), numberParser(), () -> 0);
 
         DataLoadException error =
                 assertThrows(DataLoadException.class, () -> source.load(new LoadRequest.FromFile(file)));
@@ -59,8 +57,7 @@ class DefaultItemSourceTest {
     void malformedUtf8IsReadError() throws IOException {
         Path file = tempDir.resolve("invalid.txt");
         Files.write(file, new byte[] {(byte) 0xC0, (byte) 0xFF});
-        DefaultItemSource<Integer> source =
-                new DefaultItemSource<>(numberParser(), numberParser(), () -> 0);
+        DefaultItemSource<Integer> source = new DefaultItemSource<>(numberParser(), numberParser(), () -> 0);
 
         DataLoadException error =
                 assertThrows(DataLoadException.class, () -> source.load(new LoadRequest.FromFile(file)));
@@ -73,8 +70,7 @@ class DefaultItemSourceTest {
         LineParser<Integer> storageParser = line -> {
             throw new AssertionError("Использован файловый парсер");
         };
-        DefaultItemSource<Integer> source =
-                new DefaultItemSource<>(storageParser, numberParser(), () -> 0);
+        DefaultItemSource<Integer> source = new DefaultItemSource<>(storageParser, numberParser(), () -> 0);
 
         LoadResult<Integer> result = source.load(new LoadRequest.Manual(" 1 \r\n \r\nabc\n3"));
 
@@ -105,11 +101,7 @@ class DefaultItemSourceTest {
                 },
                 () -> 0);
 
-        assertSame(
-                failure,
-                assertThrows(
-                        IllegalStateException.class,
-                        () -> source.load(new LoadRequest.Manual("1"))));
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> source.load(new LoadRequest.Manual("1"))));
     }
 
     @Test
@@ -119,21 +111,15 @@ class DefaultItemSourceTest {
 
         assertEquals(
                 "storageParser",
-                assertThrows(
-                                NullPointerException.class,
-                                () -> new DefaultItemSource<>(null, parser, generator))
+                assertThrows(NullPointerException.class, () -> new DefaultItemSource<>(null, parser, generator))
                         .getMessage());
         assertEquals(
                 "inputParser",
-                assertThrows(
-                                NullPointerException.class,
-                                () -> new DefaultItemSource<>(parser, null, generator))
+                assertThrows(NullPointerException.class, () -> new DefaultItemSource<>(parser, null, generator))
                         .getMessage());
         assertEquals(
                 "generator",
-                assertThrows(
-                                NullPointerException.class,
-                                () -> new DefaultItemSource<>(parser, parser, null))
+                assertThrows(NullPointerException.class, () -> new DefaultItemSource<>(parser, parser, null))
                         .getMessage());
     }
 }

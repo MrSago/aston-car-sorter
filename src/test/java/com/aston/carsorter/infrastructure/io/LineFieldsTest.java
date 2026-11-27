@@ -21,8 +21,7 @@ class LineFieldsTest {
 
     @Test
     void splitReportsFieldAndExactMessageOnWrongCount() {
-        ValidationException error =
-                assertThrows(ValidationException.class, () -> LineFields.split("one;two", 3));
+        ValidationException error = assertThrows(ValidationException.class, () -> LineFields.split("one;two", 3));
         assertEquals("line", error.field());
         assertEquals("Ожидается полей через \";\": 3, получено: 2", error.getMessage());
     }
@@ -43,9 +42,8 @@ class LineFieldsTest {
 
     @Test
     void parseIntReportsOutOfRangeIntegerAsInvalid() {
-        ValidationException error = assertThrows(
-                ValidationException.class,
-                () -> LineFields.parseInt("2147483648", "year", "Год"));
+        ValidationException error =
+                assertThrows(ValidationException.class, () -> LineFields.parseInt("2147483648", "year", "Год"));
         assertEquals("year", error.field());
         assertEquals("Год - не целое число: \"2147483648\"", error.getMessage());
     }

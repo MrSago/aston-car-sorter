@@ -41,22 +41,19 @@ class SortRequestTest {
                 "field",
                 assertThrows(
                                 NullPointerException.class,
-                                () -> new SortRequest<Car>(
-                                        null, SortDirection.ASCENDING, SortAlgorithm.BUBBLE, false))
+                                () -> new SortRequest<Car>(null, SortDirection.ASCENDING, SortAlgorithm.BUBBLE, false))
                         .getMessage());
         assertEquals(
                 "direction",
                 assertThrows(
                                 NullPointerException.class,
-                                () -> new SortRequest<>(
-                                        CarSortField.MODEL, null, SortAlgorithm.BUBBLE, false))
+                                () -> new SortRequest<>(CarSortField.MODEL, null, SortAlgorithm.BUBBLE, false))
                         .getMessage());
         assertEquals(
                 "algorithm",
                 assertThrows(
                                 NullPointerException.class,
-                                () -> new SortRequest<>(
-                                        CarSortField.MODEL, SortDirection.ASCENDING, null, false))
+                                () -> new SortRequest<>(CarSortField.MODEL, SortDirection.ASCENDING, null, false))
                         .getMessage());
     }
 
@@ -67,8 +64,7 @@ class SortRequestTest {
                     "Чётная сортировка доступна только для числового поля: " + field,
                     assertThrows(
                                     IllegalArgumentException.class,
-                                    () -> new SortRequest<>(
-                                            field, SortDirection.ASCENDING, SortAlgorithm.QUICK, true))
+                                    () -> new SortRequest<>(field, SortDirection.ASCENDING, SortAlgorithm.QUICK, true))
                             .getMessage());
         }
     }

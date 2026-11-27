@@ -41,8 +41,7 @@ class ParallelCounterTest {
 
     @Test
     void countsMatchingItems() {
-        assertEquals(2, new ParallelCounter(3).countMatching(List.of(1, 2, 3, 4, 5),
-                value -> value % 2 == 0));
+        assertEquals(2, new ParallelCounter(3).countMatching(List.of(1, 2, 3, 4, 5), value -> value % 2 == 0));
     }
 
     @Test
@@ -54,12 +53,14 @@ class ParallelCounterTest {
                 items.add(random.nextInt(5));
             }
             int expectedEqual = (int) items.stream().filter(value -> value == 2).count();
-            int expectedEven = (int) items.stream().filter(value -> value % 2 == 0).count();
+            int expectedEven =
+                    (int) items.stream().filter(value -> value % 2 == 0).count();
             for (int threads : List.of(1, 2, 3, 4, 7, 16)) {
                 ParallelCounter counter = new ParallelCounter(threads);
-                assertEquals(expectedEqual, counter.count(items, 2),
-                        "size=" + size + ", threads=" + threads);
-                assertEquals(expectedEven, counter.countMatching(items, value -> value % 2 == 0),
+                assertEquals(expectedEqual, counter.count(items, 2), "size=" + size + ", threads=" + threads);
+                assertEquals(
+                        expectedEven,
+                        counter.countMatching(items, value -> value % 2 == 0),
                         "size=" + size + ", threads=" + threads);
             }
         }
@@ -91,7 +92,8 @@ class ParallelCounterTest {
     @Test
     void propagatesOriginalRuntimeException() {
         IllegalStateException original = new IllegalStateException("Ошибка предиката");
-        IllegalStateException actual = assertThrows(IllegalStateException.class,
+        IllegalStateException actual = assertThrows(
+                IllegalStateException.class,
                 () -> new ParallelCounter(2).countMatching(List.of(1), item -> {
                     throw original;
                 }));
@@ -101,7 +103,8 @@ class ParallelCounterTest {
     @Test
     void propagatesOriginalError() {
         AssertionError original = new AssertionError("Ошибка предиката");
-        AssertionError actual = assertThrows(AssertionError.class,
+        AssertionError actual = assertThrows(
+                AssertionError.class,
                 () -> new ParallelCounter(2).countMatching(List.of(1), item -> {
                     throw original;
                 }));
@@ -147,23 +150,31 @@ class ParallelCounterTest {
 
     @Test
     void rejectsInvalidThreadCounts() {
-        assertEquals("Число потоков должно быть больше 0: 0",
-                assertThrows(IllegalArgumentException.class,
-                        () -> new ParallelCounter(0)).getMessage());
-        assertEquals("Число потоков должно быть больше 0: -1",
-                assertThrows(IllegalArgumentException.class,
-                        () -> new ParallelCounter(-1)).getMessage());
+        assertEquals(
+                "Число потоков должно быть больше 0: 0",
+                assertThrows(IllegalArgumentException.class, () -> new ParallelCounter(0))
+                        .getMessage());
+        assertEquals(
+                "Число потоков должно быть больше 0: -1",
+                assertThrows(IllegalArgumentException.class, () -> new ParallelCounter(-1))
+                        .getMessage());
     }
 
     @Test
     void rejectsNullArguments() {
         ParallelCounter counter = new ParallelCounter(1);
-        assertEquals("items", assertThrows(NullPointerException.class,
-                () -> counter.count(null, 1)).getMessage());
-        assertEquals("items", assertThrows(NullPointerException.class,
-                () -> counter.countMatching(null, item -> true)).getMessage());
-        assertEquals("matcher", assertThrows(NullPointerException.class,
-                () -> counter.countMatching(List.<Integer>of(), null)).getMessage());
+        assertEquals(
+                "items",
+                assertThrows(NullPointerException.class, () -> counter.count(null, 1))
+                        .getMessage());
+        assertEquals(
+                "items",
+                assertThrows(NullPointerException.class, () -> counter.countMatching(null, item -> true))
+                        .getMessage());
+        assertEquals(
+                "matcher",
+                assertThrows(NullPointerException.class, () -> counter.countMatching(List.<Integer>of(), null))
+                        .getMessage());
     }
 
     @Test
@@ -186,8 +197,12 @@ class ParallelCounterTest {
         assertEquals(List.of(1, 0), results);
     }
 
-    private static Thread concurrentCaller(ParallelCounter counter, CyclicBarrier barrier,
-            List<Integer> results, AtomicReference<Throwable> failure, int position,
+    private static Thread concurrentCaller(
+            ParallelCounter counter,
+            CyclicBarrier barrier,
+            List<Integer> results,
+            AtomicReference<Throwable> failure,
+            int position,
             List<Integer> items) {
         return Thread.ofPlatform().daemon().unstarted(() -> {
             try {

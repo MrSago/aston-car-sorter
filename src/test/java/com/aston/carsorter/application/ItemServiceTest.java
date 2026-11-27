@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
-/** Проверяет контракт сервиса с портами, сортировщиками и счётчиком. */
 class ItemServiceTest {
     private static final ItemSource<Car> EMPTY_SOURCE = request -> new LoadResult<>(List.of(), List.of());
     private static final ItemSink<Car> EMPTY_SINK = items -> {};
@@ -30,12 +29,18 @@ class ItemServiceTest {
     @Test
     void requiresAllConstructorDependencies() {
         ParallelCounter counter = new ParallelCounter(1);
-        assertEquals("source", assertThrows(NullPointerException.class,
-                () -> new ItemService<>(null, EMPTY_SINK, counter)).getMessage());
-        assertEquals("sink", assertThrows(NullPointerException.class,
-                () -> new ItemService<>(EMPTY_SOURCE, null, counter)).getMessage());
-        assertEquals("counter", assertThrows(NullPointerException.class,
-                () -> new ItemService<>(EMPTY_SOURCE, EMPTY_SINK, null)).getMessage());
+        assertEquals(
+                "source",
+                assertThrows(NullPointerException.class, () -> new ItemService<>(null, EMPTY_SINK, counter))
+                        .getMessage());
+        assertEquals(
+                "sink",
+                assertThrows(NullPointerException.class, () -> new ItemService<>(EMPTY_SOURCE, null, counter))
+                        .getMessage());
+        assertEquals(
+                "counter",
+                assertThrows(NullPointerException.class, () -> new ItemService<>(EMPTY_SOURCE, EMPTY_SINK, null))
+                        .getMessage());
     }
 
     @Test
@@ -43,10 +48,13 @@ class ItemServiceTest {
         Car car = new Car("Audi", 200, 2010);
         LoadResult<Car> result = new LoadResult<>(List.of(car), List.of());
         AtomicReference<LoadRequest> received = new AtomicReference<>();
-        ItemService<Car> service = new ItemService<>(request -> {
-            received.set(request);
-            return result;
-        }, EMPTY_SINK, new ParallelCounter(1));
+        ItemService<Car> service = new ItemService<>(
+                request -> {
+                    received.set(request);
+                    return result;
+                },
+                EMPTY_SINK,
+                new ParallelCounter(1));
         LoadRequest request = new LoadRequest.Generated(100_000);
 
         assertSame(result, service.load(request));
@@ -56,12 +64,16 @@ class ItemServiceTest {
     @Test
     void loadPropagatesOriginalSourceException() {
         DataLoadException original = new DataLoadException("Источник недоступен");
-        ItemService<Car> service = new ItemService<>(request -> {
-            throw original;
-        }, EMPTY_SINK, new ParallelCounter(1));
+        ItemService<Car> service = new ItemService<>(
+                request -> {
+                    throw original;
+                },
+                EMPTY_SINK,
+                new ParallelCounter(1));
 
-        assertSame(original, assertThrows(DataLoadException.class,
-                () -> service.load(new LoadRequest.Manual("Audi;200;2010"))));
+        assertSame(
+                original,
+                assertThrows(DataLoadException.class, () -> service.load(new LoadRequest.Manual("Audi;200;2010"))));
     }
 
     @Test
@@ -73,8 +85,8 @@ class ItemServiceTest {
         ItemService<Car> service = service();
 
         for (SortAlgorithm algorithm : SortAlgorithm.values()) {
-            List<Car> sorted = service.sort(items,
-                    new SortRequest<>(CarNumericField.POWER, SortDirection.DESCENDING, algorithm, false));
+            List<Car> sorted = service.sort(
+                    items, new SortRequest<>(CarNumericField.POWER, SortDirection.DESCENDING, algorithm, false));
             assertEquals(List.of(high, middle, low), sorted, algorithm.name());
             assertInstanceOf(CustomList.class, sorted);
             assertNotSame(items, sorted);
@@ -91,14 +103,20 @@ class ItemServiceTest {
         ItemService<Car> service = service();
         SortAlgorithm algorithm = SortAlgorithm.values()[0];
 
-        assertEquals(List.of(audiNew, audiOld, bmw), service.sort(items,
-                new SortRequest<>(CarNumericField.POWER, SortDirection.ASCENDING, algorithm, false)));
-        assertEquals(List.of(bmw, audiNew, audiOld), service.sort(items,
-                new SortRequest<>(CarSortField.MODEL, SortDirection.DESCENDING, algorithm, false)));
-        assertEquals(List.of(audiOld, bmw, audiNew), service.sort(items,
-                new SortRequest<>(CarNumericField.YEAR, SortDirection.ASCENDING, algorithm, false)));
-        assertEquals(List.of(audiNew, audiOld, bmw), service.sort(items,
-                new SortRequest<>(CarSortField.ALL, SortDirection.ASCENDING, algorithm, false)));
+        assertEquals(
+                List.of(audiNew, audiOld, bmw),
+                service.sort(
+                        items, new SortRequest<>(CarNumericField.POWER, SortDirection.ASCENDING, algorithm, false)));
+        assertEquals(
+                List.of(bmw, audiNew, audiOld),
+                service.sort(items, new SortRequest<>(CarSortField.MODEL, SortDirection.DESCENDING, algorithm, false)));
+        assertEquals(
+                List.of(audiOld, bmw, audiNew),
+                service.sort(
+                        items, new SortRequest<>(CarNumericField.YEAR, SortDirection.ASCENDING, algorithm, false)));
+        assertEquals(
+                List.of(audiNew, audiOld, bmw),
+                service.sort(items, new SortRequest<>(CarSortField.ALL, SortDirection.ASCENDING, algorithm, false)));
         assertEquals(List.of(bmw, audiNew, audiOld), items);
     }
 
@@ -110,10 +128,20 @@ class ItemServiceTest {
         List<Car> items = List.of(first, odd, last);
 
         for (SortAlgorithm algorithm : SortAlgorithm.values()) {
-            assertEquals(List.of(last, odd, first), service().sort(items,
-                    new SortRequest<>(CarNumericField.POWER, SortDirection.ASCENDING, algorithm, true)));
-            assertEquals(items, service().sort(items,
-                    new SortRequest<>(CarNumericField.POWER, SortDirection.DESCENDING, algorithm, true)));
+            assertEquals(
+                    List.of(last, odd, first),
+                    service()
+                            .sort(
+                                    items,
+                                    new SortRequest<>(
+                                            CarNumericField.POWER, SortDirection.ASCENDING, algorithm, true)));
+            assertEquals(
+                    items,
+                    service()
+                            .sort(
+                                    items,
+                                    new SortRequest<>(
+                                            CarNumericField.POWER, SortDirection.DESCENDING, algorithm, true)));
         }
         assertEquals(List.of(first, odd, last), items);
     }
@@ -149,8 +177,10 @@ class ItemServiceTest {
 
     @Test
     void countRequiresElement() {
-        assertEquals("element", assertThrows(NullPointerException.class,
-                () -> service().count(List.of(), null, CarSortField.ALL)).getMessage());
+        assertEquals(
+                "element",
+                assertThrows(NullPointerException.class, () -> service().count(List.of(), null, CarSortField.ALL))
+                        .getMessage());
     }
 
     @Test
@@ -167,9 +197,12 @@ class ItemServiceTest {
     @Test
     void savePropagatesOriginalSinkException() {
         DataSaveException original = new DataSaveException("Приёмник недоступен", new Exception());
-        ItemService<Car> service = new ItemService<>(EMPTY_SOURCE, items -> {
-            throw original;
-        }, new ParallelCounter(1));
+        ItemService<Car> service = new ItemService<>(
+                EMPTY_SOURCE,
+                items -> {
+                    throw original;
+                },
+                new ParallelCounter(1));
 
         assertSame(original, assertThrows(DataSaveException.class, () -> service.save(List.of())));
     }

@@ -9,9 +9,9 @@ import com.aston.carsorter.application.port.DataSaveException;
 import com.aston.carsorter.application.port.LoadRequest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -57,8 +57,7 @@ class FileItemSinkTest {
         Files.createDirectories(directory);
         FileItemSink<String> sink = new FileItemSink<>(directory, item -> item);
 
-        DataSaveException error =
-                assertThrows(DataSaveException.class, () -> sink.append(List.of("value")));
+        DataSaveException error = assertThrows(DataSaveException.class, () -> sink.append(List.of("value")));
 
         assertEquals("Не удалось записать файл " + directory, error.getMessage());
         assertInstanceOf(IOException.class, error.getCause());

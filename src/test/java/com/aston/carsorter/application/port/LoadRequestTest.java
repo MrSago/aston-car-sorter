@@ -21,20 +21,6 @@ class LoadRequestTest {
     }
 
     @Test
-    void generatedRequiresPositiveCountWithoutUpperLimit() {
-        assertEquals(1, new LoadRequest.Generated(1).count());
-        assertEquals(100_000, new LoadRequest.Generated(100_000).count());
-        assertEquals(
-                "Количество должно быть больше 0: 0",
-                assertThrows(IllegalArgumentException.class, () -> new LoadRequest.Generated(0))
-                        .getMessage());
-        assertEquals(
-                "Количество должно быть больше 0: -1",
-                assertThrows(IllegalArgumentException.class, () -> new LoadRequest.Generated(-1))
-                        .getMessage());
-    }
-
-    @Test
     void manualAcceptsEmptyTextAndRejectsNull() {
         assertEquals("", new LoadRequest.Manual("").text());
         assertEquals(

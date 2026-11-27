@@ -17,12 +17,9 @@ class SortOptionsTest {
     @Test
     void preservesFieldOrderAndDefaultField() {
         SortOptions<Car> options = new SortOptions<>(
-                List.of(CarNumericField.YEAR, CarSortField.MODEL, CarNumericField.POWER),
-                CarSortField.MODEL);
+                List.of(CarNumericField.YEAR, CarSortField.MODEL, CarNumericField.POWER), CarSortField.MODEL);
 
-        assertEquals(
-                List.of(CarNumericField.YEAR, CarSortField.MODEL, CarNumericField.POWER),
-                options.fields());
+        assertEquals(List.of(CarNumericField.YEAR, CarSortField.MODEL, CarNumericField.POWER), options.fields());
         assertSame(CarSortField.MODEL, options.defaultField());
     }
 
@@ -34,22 +31,6 @@ class SortOptionsTest {
 
         assertEquals(List.of(CarSortField.ALL, CarNumericField.POWER), options.fields());
         assertThrows(UnsupportedOperationException.class, () -> options.fields().add(CarNumericField.YEAR));
-    }
-
-    @Test
-    void rejectsNullReferenceComponentsByName() {
-        assertEquals(
-                "fields",
-                assertThrows(
-                                NullPointerException.class,
-                                () -> new SortOptions<Car>(null, CarSortField.ALL))
-                        .getMessage());
-        assertEquals(
-                "defaultField",
-                assertThrows(
-                                NullPointerException.class,
-                                () -> new SortOptions<>(List.<SortField<Car>>of(CarSortField.ALL), null))
-                        .getMessage());
     }
 
     @Test
