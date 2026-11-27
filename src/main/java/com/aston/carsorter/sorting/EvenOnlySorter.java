@@ -4,13 +4,14 @@ import com.aston.carsorter.collection.CustomList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.ToLongFunction;
+import java.util.function.ToIntFunction;
 
 public final class EvenOnlySorter<T> implements Sorter<T> {
-    private final Sorter<T> delegate;
-    private final ToLongFunction<? super T> keyExtractor;
 
-    public EvenOnlySorter(Sorter<T> delegate, ToLongFunction<? super T> keyExtractor) {
+    private final Sorter<T> delegate;
+    private final ToIntFunction<? super T> keyExtractor;
+
+    public EvenOnlySorter(Sorter<T> delegate, ToIntFunction<? super T> keyExtractor) {
         this.delegate = Objects.requireNonNull(delegate, "Делегат не может быть null");
         this.keyExtractor = Objects.requireNonNull(keyExtractor, "Функция ключа не может быть null");
     }
@@ -27,7 +28,7 @@ public final class EvenOnlySorter<T> implements Sorter<T> {
 
         for (int i = 0; i < items.size(); i++) {
             T item = items.get(i);
-            if (keyExtractor.applyAsLong(item) % 2 == 0) {
+            if (keyExtractor.applyAsInt(item) % 2 == 0) {
                 evenIndices[count++] = i;
                 evenElements.add(item);
             }
@@ -42,6 +43,6 @@ public final class EvenOnlySorter<T> implements Sorter<T> {
     }
 
     public void sortByKey(List<T> items) {
-        sort(items, Comparator.comparingLong(keyExtractor));
+        sort(items, Comparator.comparingInt(keyExtractor));
     }
 }
