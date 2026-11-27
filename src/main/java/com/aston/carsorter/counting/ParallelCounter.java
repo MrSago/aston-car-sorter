@@ -1,7 +1,5 @@
-// Подсчитывает совпадения в независимых группах рабочих потоков.
 package com.aston.carsorter.counting;
 
-import com.aston.carsorter.collection.CustomList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -12,8 +10,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Predicate;
 
+import com.aston.carsorter.collection.CustomList;
 
 public final class ParallelCounter {
+
     private final int threads;
 
     public ParallelCounter(int threads) {
@@ -36,20 +36,11 @@ public final class ParallelCounter {
         }
 
         int parts = Math.min(threads, size);
-        CustomList<Callable<Integer>> tasks = new CustomList<>();
+        List<Callable<Integer>> tasks = new CustomList<>();
         for (int part = 0; part < parts; part++) {
-            // long исключает переполнение при вычислении границ больших списков.
-            int from = (int) ((long) size * part / parts);
-            int to = (int) ((long) size * (part + 1) / parts);
-            tasks.add(() -> {
-                int matches = 0;
-                for (int index = from; index < to; index++) {
-                    if (matcher.test(items.get(index))) {
-                        matches++;
-                    }
-                }
-                return matches;
-            });
+            int from = bound(size, parts, part);
+            int to = bound(size, parts, part + 1);
+            tasks.add(() -> countRange(items, matcher, from, to));
         }
 
         try (ExecutorService executor = Executors.newFixedThreadPool(
@@ -66,15 +57,33 @@ public final class ParallelCounter {
                 Thread.currentThread().interrupt();
                 throw new CancellationException("Подсчёт прерван");
             } catch (ExecutionException exception) {
-                Throwable cause = exception.getCause();
-                if (cause instanceof RuntimeException runtimeException) {
-                    throw runtimeException;
-                }
-                if (cause instanceof Error error) {
-                    throw error;
-                }
-                throw new IllegalStateException(cause);
+                throw unwrap(exception);
             }
         }
+    }
+
+    private static int bound(int size, int parts, int part) {
+        return (int) ((long) size * part / parts);
+    }
+
+    private static <T> int countRange(List<? extends T> items, Predicate<? super T> matcher, int from, int to) {
+        int matches = 0;
+        for (int index = from; index < to; index++) {
+            if (matcher.test(items.get(index))) {
+                matches++;
+            }
+        }
+        return matches;
+    }
+
+    private static RuntimeException unwrap(ExecutionException e) {
+        return switch (e.getCause()) {
+            case RuntimeException runtime ->
+                runtime;
+            case Error error ->
+                throw error;
+            case null, default ->
+                new IllegalStateException(e.getCause());
+        };
     }
 }
