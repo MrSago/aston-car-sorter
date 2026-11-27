@@ -1,0 +1,61 @@
+@startuml
+!include common/style.iuml
+title Точка сборки: что создаёт App
+
+class App <<composition root>> {
+  + start(stage : Stage) : void
+  + stop() : void
+}
+
+object ": MainController" as mainController
+
+package "Общие объекты" {
+  object "counter : ParallelCounter" as counter
+  object "background : ExecutorService" as background
+  object "ui : Executor" as uiExecutor
+}
+
+package "Для каждой сущности T: Car и User" {
+  object "tab : EntityTab<T>" as tab
+  object "viewModel : EntityViewModel<T>" as viewModel
+  object "service : ItemService<T>" as service
+  object "source : DefaultItemSource<T>" as source
+  object "sink : FileItemSink<T>" as sink
+}
+
+App -down-> mainController : controller factory
+mainController -down-> "2" tab : tabs
+App --> counter
+App --> background
+tab -down-> viewModel
+viewModel -down-> service
+viewModel --> background
+viewModel --> uiExecutor
+service -down-> source
+service -down-> sink
+service --> counter
+
+note right of App
+  stop() останавливает фоновый поток.
+  Файлы результатов - в
+  <домашний каталог>/aston-car-sorter.
+end note
+
+note bottom of source
+  Car: CarLineCodec - и storageParser,
+  и inputParser; RandomCarGenerator.
+  User: UserStorageCodec, UserInputParser
+  и RandomUserGenerator с общим
+  Rot13PasswordHasher.
+end note
+
+note bottom of sink
+  cars.txt или users.txt в каталоге данных.
+  Форматтер - кодек файла сущности.
+end note
+
+note right of tab
+  presentation - Presentations.cars() или users(),
+  options - поля сущности, по умолчанию ALL.
+end note
+@enduml

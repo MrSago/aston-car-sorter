@@ -1,0 +1,43 @@
+@startuml
+skinparam shadowing false
+hide footbox
+title Сортировка: потоки и ошибки
+
+actor Пользователь as user
+participant "EntityPaneController<T>" as view
+participant "EntityViewModel<T>" as vm
+queue "background" as bg
+participant "ItemService<T>" as service
+participant "Sorter<T>" as sorter
+queue "ui\n(Platform::runLater)" as ui
+
+user -> view : "Сортировать"
+view -> vm : sort()
+vm -> vm : snapshot = new CustomList<>(items)\nrequest = new SortRequest<>(...)\nbusy = true
+note right of vm
+  FX-поток. Пока busy, кнопки
+  выключены, а колонки таблицы
+  несортируемые: items не меняется.
+end note
+vm -> bg : execute(...)
+activate bg
+bg -> service : sort(snapshot, request)
+service -> service : copy = new CustomList<>(snapshot)
+service -> sorter : sort(copy, direction.apply(field.comparator()))
+note right of sorter
+  algorithm.sorter(),
+  при evenOnly обёрнутый
+  в EvenOnlySorter
+end note
+sorter --> service
+alt успех
+  service --> bg : copy
+  bg -> ui : execute(...)
+  ui -> vm : items.setAll(copy)\nsorted = true\nstatus = "Отсортировано: N"\nbusy = false
+else исключение
+  service --> bg : RuntimeException
+  bg -> ui : execute(...)
+  ui -> vm : status = текст ошибки\nbusy = false
+end
+deactivate bg
+@enduml

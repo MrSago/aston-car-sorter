@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+hide footbox
+title Подсчёт вхождений: потоки и ошибки
+
+actor Пользователь as user
+participant "EntityPaneController<T>" as view
+participant "EntityViewModel<T>" as vm
+queue "background" as bg
+participant "ItemService<T>" as service
+participant "ParallelCounter" as counter
+collections "counter-1..counter-k" as workers
+queue "ui\n(Platform::runLater)" as ui
+
+user -> view : выбирает строку таблицы
+view -> vm : target = выбранный элемент\n(привязка к selectedItemProperty)
+user -> view : "Сравнивать по", "Подсчитать"
+view -> vm : countOccurrences()
+vm -> vm : snapshot = new CustomList<>(items)\nelement = target, field = matchField\nbusy = true
+vm -> bg : execute(...)
+activate bg
+bg -> service : count(snapshot, element, field)
+service -> counter : countMatching(snapshot,\nitem -> field.comparator().compare(item, element) == 0)
+counter -> workers : invokeAll: k = min(threads, size) частей
+activate workers
+note right of workers
+  Каждый поток считает
+  совпадения в своей части,
+  общего состояния нет.
+end note
+workers --> counter : k результатов
+deactivate workers
+counter -> counter : сумма результатов,\nпул закрывается
+alt успех
+  counter --> service : found
+  service --> bg : found
+  bg -> ui : execute(...)
+  ui -> vm : status = "Найдено вхождений: found из N"\nbusy = false
+else исключение или прерывание
+  counter --> bg : RuntimeException\nили CancellationException
+  bg -> ui : execute(...)
+  ui -> vm : status = текст ошибки\nbusy = false
+end
+deactivate bg
+@enduml
