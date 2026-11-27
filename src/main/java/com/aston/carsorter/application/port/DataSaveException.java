@@ -1,4 +1,3 @@
-//ошибка сохранения.
 package com.aston.carsorter.application.port;
 
 public final class DataSaveException extends RuntimeException {

@@ -1,4 +1,3 @@
-//интерфейс запроса данных.
 package com.aston.carsorter.application.port;
 
 @FunctionalInterface

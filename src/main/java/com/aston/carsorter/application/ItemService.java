@@ -1,5 +1,6 @@
 package com.aston.carsorter.application;
 
+import com.aston.carsorter.application.port.DataLoadException;
 import com.aston.carsorter.application.port.ItemSink;
 import com.aston.carsorter.application.port.ItemSource;
 import com.aston.carsorter.application.port.LoadRequest;
@@ -14,8 +15,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-/** Объединяет загрузку, сортировку, подсчёт и сохранение элементов. */
 public final class ItemService<T> {
+
     private final ItemSource<T> source;
     private final ItemSink<T> sink;
     private final ParallelCounter counter;
@@ -27,17 +28,19 @@ public final class ItemService<T> {
     }
 
     public LoadResult<T> load(LoadRequest request) {
-        return source.load(request);
+        LoadResult<T> result = source.load(request);
+        if (result.items().size() > LoadRequest.MAX_ITEMS) {
+            throw new DataLoadException("Больше " + LoadRequest.MAX_ITEMS + " элементов: "
+                    + result.items().size());
+        }
+        return result;
     }
 
     public List<T> sort(List<T> items, SortRequest<T> request) {
         List<T> sorted = new CustomList<>(items);
         Sorter<T> sorter = request.algorithm().sorter();
-        if (request.evenOnly()) {
-            // SortRequest допускает этот режим только для NumericField.
-            @SuppressWarnings("unchecked")
-            NumericField<T> numericField = (NumericField<T>) request.field();
-            sorter = new EvenOnlySorter<>(sorter, numericField.key());
+        if (request.evenOnly() && request.field() instanceof NumericField<T> numeric) {
+            sorter = new EvenOnlySorter<>(sorter, numeric.key());
         }
         Comparator<T> order = request.direction().apply(request.field().comparator());
         sorter.sort(sorted, order);

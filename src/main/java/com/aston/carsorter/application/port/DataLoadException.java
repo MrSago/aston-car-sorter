@@ -1,4 +1,3 @@
-//ошибка загрузки.
 package com.aston.carsorter.application.port;
 
 public final class DataLoadException extends RuntimeException {

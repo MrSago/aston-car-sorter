@@ -1,4 +1,3 @@
-// Определяет прямой или обратный порядок сравнения.
 package com.aston.carsorter.application;
 
 import java.util.Comparator;

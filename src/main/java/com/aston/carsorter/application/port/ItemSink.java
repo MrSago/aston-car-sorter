@@ -1,4 +1,3 @@
-//интерфейс передачи данных на сохранение.
 package com.aston.carsorter.application.port;
 
 import java.util.List;
