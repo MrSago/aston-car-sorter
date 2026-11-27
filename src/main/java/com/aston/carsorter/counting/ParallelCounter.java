@@ -1,5 +1,6 @@
 package com.aston.carsorter.counting;
 
+import com.aston.carsorter.collection.CustomList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -9,8 +10,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Predicate;
-
-import com.aston.carsorter.collection.CustomList;
 
 public final class ParallelCounter {
 
@@ -78,12 +77,9 @@ public final class ParallelCounter {
 
     private static RuntimeException unwrap(ExecutionException e) {
         return switch (e.getCause()) {
-            case RuntimeException runtime ->
-                runtime;
-            case Error error ->
-                throw error;
-            case null, default ->
-                new IllegalStateException(e.getCause());
+            case RuntimeException runtime -> runtime;
+            case Error error -> throw error;
+            case null, default -> new IllegalStateException(e.getCause());
         };
     }
 }
