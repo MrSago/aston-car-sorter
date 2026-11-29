@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml">
+    <fx:define>
+        <ToggleGroup fx:id="inputKindGroup"/>
+    </fx:define>
+    <left>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="8" prefWidth="300">
+                <padding>
+                    <Insets top="12" right="12" bottom="12" left="12"/>
+                </padding>
+                <Label text="Источник данных" style="-fx-font-weight: bold;"/>
+                <RadioButton text="Из файла" userData="FILE" toggleGroup="$inputKindGroup"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Button fx:id="chooseFileButton" text="Выбрать…" onAction="#onChooseFile"/>
+                    <Label fx:id="fileLabel"/>
+                </HBox>
+                <RadioButton text="Случайные" userData="GENERATED" toggleGroup="$inputKindGroup"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Количество"/>
+                    <Spinner fx:id="countSpinner" editable="true" prefWidth="110"/>
+                </HBox>
+                <RadioButton text="Вручную" userData="MANUAL" toggleGroup="$inputKindGroup"/>
+                <TextArea fx:id="manualArea" prefRowCount="4" wrapText="false"/>
+                <Button fx:id="loadButton" text="Загрузить" onAction="#onLoad" maxWidth="Infinity"/>
+                <Separator/>
+                <Label text="Сортировка" style="-fx-font-weight: bold;"/>
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="NEVER"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label text="Поле" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="sortFieldBox" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <Label text="Направление" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="directionBox" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Алгоритм" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="algorithmBox" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                </GridPane>
+                <CheckBox fx:id="evenOnlyBox" text="Только чётные значения"/>
+                <Label fx:id="evenOnlyHint" wrapText="true" style="-fx-text-fill: #6b6b6b;"/>
+                <Button fx:id="sortButton" text="Сортировать" onAction="#onSort" maxWidth="Infinity"/>
+                <Separator/>
+                <Button fx:id="saveButton" text="Дописать в файл" onAction="#onSave" maxWidth="Infinity"/>
+                <Separator/>
+                <Label text="Подсчёт вхождений" style="-fx-font-weight: bold;"/>
+                <Label fx:id="targetLabel" wrapText="true"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Сравнивать по" minWidth="-Infinity"/>
+                    <ComboBox fx:id="matchFieldBox" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                </HBox>
+                <Button fx:id="countButton" text="Подсчитать" onAction="#onCount" maxWidth="Infinity"/>
+            </VBox>
+        </ScrollPane>
+    </left>
+    <center>
+        <TableView fx:id="table"/>
+    </center>
+    <bottom>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="6" right="12" bottom="6" left="12"/>
+            </padding>
+            <ProgressIndicator fx:id="busyIndicator" prefWidth="18" prefHeight="18"/>
+            <Label fx:id="statusLabel"/>
+        </HBox>
+    </bottom>
+</BorderPane>

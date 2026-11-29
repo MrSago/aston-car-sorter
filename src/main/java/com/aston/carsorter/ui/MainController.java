@@ -1,38 +1,40 @@
 package com.aston.carsorter.ui;
 
-import com.aston.carsorter.clock.ClockText;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.List;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.util.Duration;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 
-public class MainController {
+public final class MainController {
 
-    private final ClockText clockText = ClockText.system();
+    private static final String ENTITY_PANE = "entity-pane.fxml";
+
+    private final List<EntityTab<?>> tabs;
 
     @FXML
-    private Label statusLabel;
+    private TabPane tabPane;
+
+    public MainController(List<EntityTab<?>> tabs) {
+        this.tabs = List.copyOf(tabs);
+    }
 
     @FXML
-    private Label clockLabel;
-
     public void initialize() {
-        statusLabel.setText("Ready");
-        updateClock();
-        startClock();
+        for (EntityTab<?> tab : tabs) {
+            tabPane.getTabs().add(createTab(tab));
+        }
     }
 
-    private void startClock() {
-        Timeline timeline =
-                new Timeline(new KeyFrame(Duration.ZERO, event -> updateClock()), new KeyFrame(Duration.seconds(1)));
-        timeline.setCycleCount(Animation.INDEFINITE);
-        timeline.setDelay(Duration.millis(clockText.untilNextSecond().toMillis()));
-        timeline.play();
-    }
-
-    private void updateClock() {
-        clockLabel.setText(clockText.now());
+    private <T> Tab createTab(EntityTab<T> entityTab) {
+        FXMLLoader loader = new FXMLLoader(MainController.class.getResource(ENTITY_PANE));
+        loader.setController(new EntityPaneController<>(entityTab));
+        try {
+            return new Tab(entityTab.presentation().title(), loader.load());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Не удалось загрузить " + ENTITY_PANE, e);
+        }
     }
 }
