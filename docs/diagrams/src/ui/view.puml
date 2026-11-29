@@ -1,0 +1,86 @@
+@startuml
+!include ../common/style.iuml
+title UI: View (com.aston.carsorter.ui)
+
+package com.aston.carsorter.ui {
+  class "main-view.fxml" as MainFxml <<FXML>>
+  class "entity-pane.fxml" as PaneFxml <<FXML>>
+
+  class MainController {
+    + MainController(tabs : List<EntityTab<?>>)
+    + initialize() : void
+  }
+
+  class EntityPaneController<T> {
+    + EntityPaneController(tab : EntityTab<T>)
+    + initialize() : void
+  }
+
+  class EntityTab<T> <<record>> {
+    + presentation() : EntityPresentation<T>
+    + viewModel() : EntityViewModel<T>
+  }
+
+  class EntityPresentation<T> <<record>> {
+    + title() : String
+    + inputHint() : String
+    + columns() : List<Column<T>>
+    + fieldLabels() : Map<SortField<T>, String>
+  }
+
+  class Column<T> <<record>> {
+    + title() : String
+    + value() : Function<T, String>
+  }
+
+  class Presentations <<utility>> {
+    {static} + cars() : EntityPresentation<Car>
+    {static} + users() : EntityPresentation<User>
+    {static} + algorithmLabels() : Map<SortAlgorithm, String>
+    {static} + directionLabels() : Map<SortDirection, String>
+  }
+
+  class LabelConverter<V> {
+    + toString(value : V) : String
+    + fromString(text : String) : V
+  }
+
+  class EntityViewModel<T>
+}
+
+class StringConverter<T>
+
+MainFxml ..> MainController : fx:controller
+MainController --> "*" EntityTab
+MainController ..> PaneFxml : loads per tab
+MainController ..> EntityPaneController : creates per tab
+EntityTab --> EntityPresentation
+EntityTab --> EntityViewModel
+EntityPresentation *-- "*" Column
+Presentations ..> EntityPresentation : creates
+EntityPaneController --> EntityViewModel : bindings
+EntityPaneController --> EntityPresentation
+EntityPaneController ..> LabelConverter
+LabelConverter --|> StringConverter
+
+note right of EntityViewModel
+  Подробно - viewmodel.puml.
+end note
+
+legend bottom left
+  <b>EntityPaneController</b>
+  Создаётся MainController для каждой вкладки.
+  Только связывает элементы с ViewModel:
+  кнопки вызывают команды ViewModel.
+  Колонки таблицы несортируемые.
+  Счётчик - от 1, без верхней границы.
+  На вкладке пользователей флажок
+  чётных всегда выключен: числовых полей нет.
+  target ViewModel - выбранная строка таблицы.
+  <b>Presentations</b>
+  users() показывает колонку "Хеш пароля",
+  по ней можно сортировать.
+  Подписи полей, алгоритмов и направлений
+  живут здесь, а не в доменных enum.
+endlegend
+@enduml
