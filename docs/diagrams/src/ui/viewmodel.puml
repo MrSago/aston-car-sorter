@@ -1,0 +1,82 @@
+@startuml
+!include ../common/style.iuml
+!includesub ../common/external.iuml!SERVICE
+!includesub ../common/external.iuml!LOADING
+!includesub ../common/external.iuml!FIELDS
+!includesub ../common/external.iuml!SORT_ALGORITHM
+left to right direction
+title UI: ViewModel (com.aston.carsorter.ui)
+
+package com.aston.carsorter.ui {
+  class EntityViewModel<T> {
+    + EntityViewModel(service : ItemService<T>, options : SortOptions<T>, background : Executor, ui : Executor)
+    .. Команды ..
+    + load() : void
+    + sort() : void
+    + save() : void
+    + countOccurrences() : void
+    .. Данные ..
+    + options() : SortOptions<T>
+    + items() : ObservableList<T>
+    .. Ввод ..
+    + inputKindProperty() : ObjectProperty<InputKind>
+    + countProperty() : IntegerProperty
+    + fileProperty() : ObjectProperty<Path>
+    + manualTextProperty() : StringProperty
+    .. Сортировка ..
+    + sortFieldProperty() : ObjectProperty<SortField<T>>
+    + directionProperty() : ObjectProperty<SortDirection>
+    + algorithmProperty() : ObjectProperty<SortAlgorithm>
+    + evenOnlyProperty() : BooleanProperty
+    + evenOnlyAvailable() : BooleanBinding
+    .. Подсчёт ..
+    + targetProperty() : ObjectProperty<T>
+    + matchFieldProperty() : ObjectProperty<SortField<T>>
+    .. Состояние ..
+    + sortedProperty() : ReadOnlyBooleanProperty
+    + statusProperty() : ReadOnlyStringProperty
+    + busyProperty() : ReadOnlyBooleanProperty
+    .. Доступность команд ..
+    + canLoad() : BooleanBinding
+    + canSort() : BooleanBinding
+    + canSave() : BooleanBinding
+    + canCount() : BooleanBinding
+  }
+
+  enum InputKind {
+    FILE
+    GENERATED
+    MANUAL
+  }
+}
+
+EntityViewModel --> ItemService
+EntityViewModel --> SortOptions
+EntityViewModel ..> SortRequest : creates
+EntityViewModel ..> LoadRequest : creates
+EntityViewModel ..> LoadResult : status
+EntityViewModel ..> SortDirection
+EntityViewModel ..> SortAlgorithm
+EntityViewModel ..> NumericField : evenOnlyAvailable
+EntityViewModel ..> InputKind
+
+note right of EntityViewModel
+  items наружу только для чтения.
+  sortField и matchField изначально равны
+  options.defaultField(), то есть всем полям.
+  evenOnlyAvailable истинно, когда sortField - NumericField;
+  при выборе нечислового поля evenOnly сбрасывается.
+  inputKind, count, file и manualText превращаются
+  в LoadRequest.FromFile, Generated или Manual.
+  sorted - true после сортировки, false после загрузки.
+  canLoad: ввод готов и !busy; canSort: items не пуст
+  и !busy; canSave = sorted && !busy;
+  canCount = target != null && !busy.
+  Команды читают items и настройки в момент вызова
+  и выполняются через внедрённые Executor:
+  в тестах Runnable::run, в приложении
+  фоновый поток и Platform::runLater.
+  Импортирует только javafx.beans
+  и javafx.collections, о View не знает.
+end note
+@enduml
