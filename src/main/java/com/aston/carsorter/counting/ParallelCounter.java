@@ -17,7 +17,7 @@ public final class ParallelCounter {
 
     public ParallelCounter(int threads) {
         if (threads < 1) {
-            throw new IllegalArgumentException("Число потоков должно быть больше 0: " + threads);
+            throw new IllegalArgumentException("число потоков должно быть больше 0: " + threads);
         }
         this.threads = threads;
     }
@@ -54,7 +54,7 @@ public final class ParallelCounter {
             } catch (InterruptedException exception) {
                 executor.shutdownNow();
                 Thread.currentThread().interrupt();
-                throw new CancellationException("Подсчёт прерван");
+                throw new CancellationException("подсчёт прерван");
             } catch (ExecutionException exception) {
                 throw unwrap(exception);
             }

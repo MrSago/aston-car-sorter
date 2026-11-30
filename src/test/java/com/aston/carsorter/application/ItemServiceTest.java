@@ -63,7 +63,7 @@ class ItemServiceTest {
 
     @Test
     void loadPropagatesOriginalSourceException() {
-        DataLoadException original = new DataLoadException("Источник недоступен");
+        DataLoadException original = new DataLoadException("источник недоступен");
         ItemService<Car> service = new ItemService<>(
                 request -> {
                     throw original;
@@ -196,7 +196,7 @@ class ItemServiceTest {
 
     @Test
     void savePropagatesOriginalSinkException() {
-        DataSaveException original = new DataSaveException("Приёмник недоступен", new Exception());
+        DataSaveException original = new DataSaveException("приёмник недоступен", new Exception());
         ItemService<Car> service = new ItemService<>(
                 EMPTY_SOURCE,
                 items -> {

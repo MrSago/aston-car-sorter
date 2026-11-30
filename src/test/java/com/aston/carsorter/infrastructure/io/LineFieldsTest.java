@@ -23,29 +23,29 @@ class LineFieldsTest {
     void splitReportsFieldAndExactMessageOnWrongCount() {
         ValidationException error = assertThrows(ValidationException.class, () -> LineFields.split("one;two", 3));
         assertEquals("line", error.field());
-        assertEquals("Ожидается полей через \";\": 3, получено: 2", error.getMessage());
+        assertEquals("ожидается полей через \";\": 3, получено: 2", error.getMessage());
     }
 
     @Test
     void parseIntAcceptsSignedInteger() {
-        assertEquals(123, LineFields.parseInt("123", "power", "Мощность"));
-        assertEquals(-7, LineFields.parseInt("-7", "power", "Мощность"));
+        assertEquals(123, LineFields.parseInt("123", "power", "мощность"));
+        assertEquals(-7, LineFields.parseInt("-7", "power", "мощность"));
     }
 
     @Test
     void parseIntReportsFieldAndExactMessageOnInvalidNumber() {
         ValidationException error =
-                assertThrows(ValidationException.class, () -> LineFields.parseInt("abc", "power", "Значение"));
+                assertThrows(ValidationException.class, () -> LineFields.parseInt("abc", "power", "значение"));
         assertEquals("power", error.field());
-        assertEquals("Значение - не целое число: \"abc\"", error.getMessage());
+        assertEquals("значение - не целое число: \"abc\"", error.getMessage());
     }
 
     @Test
     void parseIntReportsOutOfRangeIntegerAsInvalid() {
         ValidationException error =
-                assertThrows(ValidationException.class, () -> LineFields.parseInt("2147483648", "year", "Год"));
+                assertThrows(ValidationException.class, () -> LineFields.parseInt("2147483648", "year", "год"));
         assertEquals("year", error.field());
-        assertEquals("Год - не целое число: \"2147483648\"", error.getMessage());
+        assertEquals("год - не целое число: \"2147483648\"", error.getMessage());
     }
 
     @Test

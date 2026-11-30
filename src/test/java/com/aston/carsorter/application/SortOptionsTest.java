@@ -36,7 +36,7 @@ class SortOptionsTest {
     @Test
     void rejectsDefaultFieldAbsentFromListWithExactMessage() {
         assertEquals(
-                "Поле по умолчанию отсутствует в списке: POWER",
+                "поле по умолчанию отсутствует в списке: POWER",
                 assertThrows(
                                 IllegalArgumentException.class,
                                 () -> new SortOptions<>(

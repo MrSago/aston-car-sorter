@@ -12,8 +12,8 @@ public final class EvenOnlySorter<T> implements Sorter<T> {
     private final ToIntFunction<? super T> keyExtractor;
 
     public EvenOnlySorter(Sorter<T> delegate, ToIntFunction<? super T> keyExtractor) {
-        this.delegate = Objects.requireNonNull(delegate, "Делегат не может быть null");
-        this.keyExtractor = Objects.requireNonNull(keyExtractor, "Функция ключа не может быть null");
+        this.delegate = Objects.requireNonNull(delegate, "делегат не может быть null");
+        this.keyExtractor = Objects.requireNonNull(keyExtractor, "функция ключа не может быть null");
     }
 
     @Override

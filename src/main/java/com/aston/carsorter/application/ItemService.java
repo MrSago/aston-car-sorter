@@ -30,7 +30,7 @@ public final class ItemService<T> {
     public LoadResult<T> load(LoadRequest request) {
         LoadResult<T> result = source.load(request);
         if (result.items().size() > LoadRequest.MAX_ITEMS) {
-            throw new DataLoadException("Больше " + LoadRequest.MAX_ITEMS + " элементов: "
+            throw new DataLoadException("больше " + LoadRequest.MAX_ITEMS + " элементов: "
                     + result.items().size());
         }
         return result;

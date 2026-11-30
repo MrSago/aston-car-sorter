@@ -9,21 +9,21 @@ class DataExceptionsTest {
 
     @Test
     void loadExceptionSupportsMessageAndCause() {
-        RuntimeException cause = new RuntimeException("Причина");
-        DataLoadException simple = new DataLoadException("Файл не найден");
-        DataLoadException withCause = new DataLoadException("Не удалось прочитать файл", cause);
+        RuntimeException cause = new RuntimeException("причина");
+        DataLoadException simple = new DataLoadException("файл не найден");
+        DataLoadException withCause = new DataLoadException("не удалось прочитать файл", cause);
 
-        assertEquals("Файл не найден", simple.getMessage());
-        assertEquals("Не удалось прочитать файл", withCause.getMessage());
+        assertEquals("файл не найден", simple.getMessage());
+        assertEquals("не удалось прочитать файл", withCause.getMessage());
         assertSame(cause, withCause.getCause());
     }
 
     @Test
     void saveExceptionPreservesMessageAndCause() {
-        RuntimeException cause = new RuntimeException("Причина");
-        DataSaveException exception = new DataSaveException("Не удалось записать файл", cause);
+        RuntimeException cause = new RuntimeException("причина");
+        DataSaveException exception = new DataSaveException("не удалось записать файл", cause);
 
-        assertEquals("Не удалось записать файл", exception.getMessage());
+        assertEquals("не удалось записать файл", exception.getMessage());
         assertSame(cause, exception.getCause());
     }
 }

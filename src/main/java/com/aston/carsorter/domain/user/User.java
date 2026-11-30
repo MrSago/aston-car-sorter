@@ -12,10 +12,10 @@ public record User(String name, Email email, PasswordHash password) implements C
     public User {
         UserValidator.validateName(name);
         if (email == null) {
-            throw new ValidationException("email", "Почта обязательна");
+            throw new ValidationException("email", "почта обязательна");
         }
         if (password == null) {
-            throw new ValidationException("password", "Пароль обязателен");
+            throw new ValidationException("password", "пароль обязателен");
         }
     }
 

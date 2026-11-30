@@ -18,7 +18,7 @@ public sealed interface LoadRequest {
 
         public Generated {
             if (count < 1 || count > MAX_ITEMS) {
-                throw new IllegalArgumentException("Количество должно быть от 1 до " + MAX_ITEMS + ": " + count);
+                throw new IllegalArgumentException("количество должно быть от 1 до " + MAX_ITEMS + ": " + count);
             }
         }
     }

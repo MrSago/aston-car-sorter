@@ -40,7 +40,7 @@ public final class FileItemSink<T> implements ItemSink<T> {
                 }
             }
         } catch (IOException exception) {
-            throw new DataSaveException("Не удалось записать файл " + path, exception);
+            throw new DataSaveException("не удалось записать файл " + path, exception);
         }
     }
 }

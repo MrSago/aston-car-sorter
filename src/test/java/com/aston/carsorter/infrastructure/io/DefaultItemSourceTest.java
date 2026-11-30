@@ -23,7 +23,7 @@ class DefaultItemSourceTest {
     Path tempDir;
 
     private static LineParser<Integer> numberParser() {
-        return line -> LineFields.parseInt(line, "value", "Значение");
+        return line -> LineFields.parseInt(line, "value", "значение");
     }
 
     @Test
@@ -37,8 +37,8 @@ class DefaultItemSourceTest {
         assertEquals(List.of(1, 2, 3), result.items());
         assertEquals(
                 List.of(
-                        new LineError(4, "Значение - не целое число: \"abc\""),
-                        new LineError(6, "Значение - не целое число: \"x\"")),
+                        new LineError(4, "значение - не целое число: \"abc\""),
+                        new LineError(6, "значение - не целое число: \"x\"")),
                 result.errors());
     }
 
@@ -50,7 +50,7 @@ class DefaultItemSourceTest {
         DataLoadException error =
                 assertThrows(DataLoadException.class, () -> source.load(new LoadRequest.FromFile(file)));
 
-        assertEquals("Файл не найден: " + file, error.getMessage());
+        assertEquals("файл не найден: " + file, error.getMessage());
     }
 
     @Test
@@ -62,20 +62,20 @@ class DefaultItemSourceTest {
         DataLoadException error =
                 assertThrows(DataLoadException.class, () -> source.load(new LoadRequest.FromFile(file)));
 
-        assertEquals("Не удалось прочитать файл " + file + " как UTF-8", error.getMessage());
+        assertEquals("не удалось прочитать файл " + file + " как UTF-8", error.getMessage());
     }
 
     @Test
     void manualInputUsesInputParserAndCountsBothLineEndingFormats() {
         LineParser<Integer> storageParser = line -> {
-            throw new AssertionError("Использован файловый парсер");
+            throw new AssertionError("использован файловый парсер");
         };
         DefaultItemSource<Integer> source = new DefaultItemSource<>(storageParser, numberParser(), () -> 0);
 
         LoadResult<Integer> result = source.load(new LoadRequest.Manual(" 1 \r\n \r\nabc\n3"));
 
         assertEquals(List.of(1, 3), result.items());
-        assertEquals(List.of(new LineError(3, "Значение - не целое число: \"abc\"")), result.errors());
+        assertEquals(List.of(new LineError(3, "значение - не целое число: \"abc\"")), result.errors());
     }
 
     @Test
@@ -93,7 +93,7 @@ class DefaultItemSourceTest {
 
     @Test
     void parserProgrammingErrorIsNotConvertedToLineError() {
-        IllegalStateException failure = new IllegalStateException("Ошибка программы");
+        IllegalStateException failure = new IllegalStateException("ошибка программы");
         DefaultItemSource<Integer> source = new DefaultItemSource<>(
                 numberParser(),
                 line -> {

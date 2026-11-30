@@ -10,10 +10,10 @@ public final class UserValidator {
 
     public static void validateName(String name) {
         if (name == null || name.isBlank()) {
-            throw new ValidationException("name", "Имя не может быть пустым");
+            throw new ValidationException("name", "имя не может быть пустым");
         }
         if (name.length() > MAX_NAME_LENGTH) {
-            throw new ValidationException("name", "Имя длиннее " + MAX_NAME_LENGTH + " символов");
+            throw new ValidationException("name", "имя длиннее " + MAX_NAME_LENGTH + " символов");
         }
     }
 }

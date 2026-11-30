@@ -42,9 +42,9 @@ public final class DefaultItemSource<T> implements ItemSource<T> {
         try (Stream<String> lines = Files.lines(path, StandardCharsets.UTF_8)) {
             return lines.toList();
         } catch (NoSuchFileException e) {
-            throw new DataLoadException("Файл не найден: " + path, e);
+            throw new DataLoadException("файл не найден: " + path, e);
         } catch (IOException | UncheckedIOException e) {
-            throw new DataLoadException("Не удалось прочитать файл " + path + " как UTF-8", e);
+            throw new DataLoadException("не удалось прочитать файл " + path + " как UTF-8", e);
         }
     }
 

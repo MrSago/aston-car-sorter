@@ -61,7 +61,7 @@ class SortRequestTest {
     void rejectsEvenOnlyForNonNumericCarFieldsWithExactMessage() {
         for (SortField<Car> field : List.<SortField<Car>>of(CarSortField.ALL, CarSortField.MODEL)) {
             assertEquals(
-                    "Чётная сортировка доступна только для числового поля: " + field,
+                    "чётная сортировка доступна только для числового поля: " + field,
                     assertThrows(
                                     IllegalArgumentException.class,
                                     () -> new SortRequest<>(field, SortDirection.ASCENDING, SortAlgorithm.QUICK, true))
