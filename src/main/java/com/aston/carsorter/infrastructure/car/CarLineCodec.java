@@ -11,8 +11,8 @@ public final class CarLineCodec implements LineCodec<Car> {
         String[] parts = LineFields.split(line, 3);
         return Car.builder()
                 .model(parts[0])
-                .power(LineFields.parseInt(parts[1], "power", "Мощность"))
-                .year(LineFields.parseInt(parts[2], "year", "Год выпуска"))
+                .power(LineFields.parseInt(parts[1], "power", "мощность"))
+                .year(LineFields.parseInt(parts[2], "year", "год выпуска"))
                 .build();
     }
 
