@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.aston.carsorter.ui.MainController"
-      alignment="CENTER"
-      spacing="12">
-    <padding>
-        <Insets top="16" right="16" bottom="16" left="16"/>
-    </padding>
-    <Label text="Aston Car Sorter" style="-fx-font-size: 20px;"/>
-    <Label fx:id="statusLabel"/>
-    <Label fx:id="clockLabel" style="-fx-font-size: 16px; -fx-font-family: monospace;"/>
-</VBox>
+<?import javafx.scene.control.TabPane?>
+<TabPane xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         fx:id="tabPane"
+         fx:controller="com.aston.carsorter.ui.MainController"
+         tabClosingPolicy="UNAVAILABLE"/>
