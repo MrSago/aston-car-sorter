@@ -14,19 +14,19 @@ public final class GarageValidator {
 
     public static void validate(String address, int area, int capacity) {
         if (address == null || address.isBlank()) {
-            throw new ValidationException("address", "Адрес не может быть пустым");
+            throw new ValidationException("address", "адрес не может быть пустым");
         }
         if (address.length() > MAX_ADDRESS_LENGTH) {
-            throw new ValidationException("address", "Адрес длиннее " + MAX_ADDRESS_LENGTH + " символов");
+            throw new ValidationException("address", "адрес длиннее " + MAX_ADDRESS_LENGTH + " символов");
         }
         if (area < MIN_AREA || area > MAX_AREA) {
             throw new ValidationException(
-                    "area", "Площадь должна быть от " + MIN_AREA + " до " + MAX_AREA + ", получено: " + area);
+                    "area", "площадь должна быть от " + MIN_AREA + " до " + MAX_AREA + ", получено: " + area);
         }
         if (capacity < MIN_CAPACITY || capacity > MAX_CAPACITY) {
             throw new ValidationException(
                     "capacity",
-                    "Вместимость должна быть от " + MIN_CAPACITY + " до " + MAX_CAPACITY + ", получено: " + capacity);
+                    "вместимость должна быть от " + MIN_CAPACITY + " до " + MAX_CAPACITY + ", получено: " + capacity);
         }
     }
 }

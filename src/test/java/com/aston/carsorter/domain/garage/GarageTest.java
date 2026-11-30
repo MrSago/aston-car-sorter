@@ -25,7 +25,7 @@ class GarageTest {
 
     @Test
     void buildsValidGarage() {
-        assertEquals(new Garage("Ленина, 1", 40, 2), garage("Ленина, 1", 40, 2));
+        assertEquals(new Garage("ленина, 1", 40, 2), garage("ленина, 1", 40, 2));
     }
 
     @Test
