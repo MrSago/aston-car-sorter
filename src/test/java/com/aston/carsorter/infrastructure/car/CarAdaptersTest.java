@@ -2,6 +2,7 @@ package com.aston.carsorter.infrastructure.car;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.aston.carsorter.domain.ValidationException;
 import com.aston.carsorter.domain.car.Car;
@@ -44,6 +45,18 @@ class CarAdaptersTest {
 
         for (int i = 0; i < 100; i++) {
             assertEquals(first.next(), second.next());
+        }
+    }
+
+    @Test
+    void generatesJdmCarsDeterministicallyWithinYearRange() {
+        JdmCarRandomGenerator first = new JdmCarRandomGenerator(new SplittableRandom(5));
+        JdmCarRandomGenerator second = new JdmCarRandomGenerator(new SplittableRandom(5));
+
+        for (int i = 0; i < 1000; i++) {
+            Car car = first.next();
+            assertEquals(car, second.next());
+            assertTrue(car.year() >= 1969 && car.year() <= 2025, car::toString);
         }
     }
 }

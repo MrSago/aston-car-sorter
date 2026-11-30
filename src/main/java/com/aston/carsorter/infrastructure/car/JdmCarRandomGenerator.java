@@ -2,7 +2,6 @@ package com.aston.carsorter.infrastructure.car;
 
 import com.aston.carsorter.domain.car.Car;
 import com.aston.carsorter.infrastructure.io.Generator;
-import java.time.Year;
 import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
@@ -72,7 +71,8 @@ public final class JdmCarRandomGenerator implements Generator<Car> {
             "Suzuki Alto Works RS/Z",
             "Suzuki Swift Sport (ZC33S)",
             "Lexus LFA");
-    private static final int MIN_YEAR = 1886;
+    private static final int MIN_YEAR = 1969;
+    private static final int MAX_YEAR = 2025;
     private static final int MIN_POWER = 64;
     private static final int MAX_POWER = 1000;
 
@@ -84,10 +84,9 @@ public final class JdmCarRandomGenerator implements Generator<Car> {
 
     @Override
     public Car next() {
-        int currentYear = Year.now().getValue();
         String model = JDM_MODELS.get(random.nextInt(JDM_MODELS.size()));
         int power = random.nextInt(MIN_POWER, MAX_POWER + 1);
-        int year = random.nextInt(MIN_YEAR, currentYear + 1);
+        int year = random.nextInt(MIN_YEAR, MAX_YEAR + 1);
 
         return Car.builder().model(model).year(year).power(power).build();
     }
