@@ -5,6 +5,9 @@ import com.aston.carsorter.domain.car.Car;
 import com.aston.carsorter.domain.car.CarNumericField;
 import com.aston.carsorter.domain.car.CarSortField;
 import com.aston.carsorter.domain.field.SortField;
+import com.aston.carsorter.domain.garage.Garage;
+import com.aston.carsorter.domain.garage.GarageNumericField;
+import com.aston.carsorter.domain.garage.GarageSortField;
 import com.aston.carsorter.domain.user.User;
 import com.aston.carsorter.domain.user.UserSortField;
 import com.aston.carsorter.sorting.SortAlgorithm;
@@ -42,6 +45,23 @@ public final class Presentations {
         return new EntityPresentation<>(
                 "Пользователи",
                 "имя;почта;пароль — по строке на пользователя\nАнна;anna@example.com;secret",
+                columns,
+                labels);
+    }
+
+    public static EntityPresentation<Garage> garages() {
+        List<Column<Garage>> columns = List.of(
+                new Column<>("Адрес", Garage::address),
+                new Column<>("Площадь, м²", garage -> String.valueOf(garage.area())),
+                new Column<>("Вместимость, машин", garage -> String.valueOf(garage.capacity())));
+        Map<SortField<Garage>, String> labels = Map.of(
+                GarageSortField.ALL, "Все поля",
+                GarageSortField.ADDRESS, "Адрес",
+                GarageNumericField.AREA, "Площадь",
+                GarageNumericField.CAPACITY, "Вместимость");
+        return new EntityPresentation<>(
+                "Гаражи",
+                "адрес;площадь;вместимость — по строке на гараж\nтокио, сибуя, дзингумаэ, 1-2-3;40;2",
                 columns,
                 labels);
     }

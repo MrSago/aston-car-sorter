@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.aston.carsorter.application.SortDirection;
 import com.aston.carsorter.domain.car.CarNumericField;
 import com.aston.carsorter.domain.car.CarSortField;
+import com.aston.carsorter.domain.garage.GarageNumericField;
+import com.aston.carsorter.domain.garage.GarageSortField;
 import com.aston.carsorter.domain.user.UserSortField;
 import com.aston.carsorter.sorting.SortAlgorithm;
 import java.util.List;
@@ -32,6 +34,18 @@ class PresentationsTest {
         Map<?, String> labels = Presentations.users().fieldLabels();
 
         for (UserSortField field : UserSortField.values()) {
+            assertTrue(labels.containsKey(field), field.name());
+        }
+    }
+
+    @Test
+    void labelsEveryGarageField() {
+        Map<?, String> labels = Presentations.garages().fieldLabels();
+
+        for (GarageSortField field : GarageSortField.values()) {
+            assertTrue(labels.containsKey(field), field.name());
+        }
+        for (GarageNumericField field : GarageNumericField.values()) {
             assertTrue(labels.containsKey(field), field.name());
         }
     }

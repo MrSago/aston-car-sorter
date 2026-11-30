@@ -4,9 +4,8 @@ import java.util.Comparator;
 
 public record Garage(String address, int area, int capacity) implements Comparable<Garage> {
 
-    private static final Comparator<Garage> NATURAL_ORDER = Comparator.comparing(Garage::address)
-            .thenComparingInt(Garage::area)
-            .thenComparingInt(Garage::capacity);
+    private static final Comparator<Garage> NATURAL_ORDER =
+            Comparator.comparing(Garage::address).thenComparingInt(Garage::area).thenComparingInt(Garage::capacity);
 
     public Garage {
         GarageValidator.validate(address, area, capacity);

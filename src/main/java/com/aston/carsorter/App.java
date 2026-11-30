@@ -8,11 +8,16 @@ import com.aston.carsorter.domain.car.Car;
 import com.aston.carsorter.domain.car.CarNumericField;
 import com.aston.carsorter.domain.car.CarSortField;
 import com.aston.carsorter.domain.field.SortField;
+import com.aston.carsorter.domain.garage.Garage;
+import com.aston.carsorter.domain.garage.GarageNumericField;
+import com.aston.carsorter.domain.garage.GarageSortField;
 import com.aston.carsorter.domain.user.PasswordHasher;
 import com.aston.carsorter.domain.user.User;
 import com.aston.carsorter.domain.user.UserSortField;
 import com.aston.carsorter.infrastructure.car.CarLineCodec;
 import com.aston.carsorter.infrastructure.car.JdmCarRandomGenerator;
+import com.aston.carsorter.infrastructure.garage.GarageLineCodec;
+import com.aston.carsorter.infrastructure.garage.RandomGarageGenerator;
 import com.aston.carsorter.infrastructure.io.DefaultItemSource;
 import com.aston.carsorter.infrastructure.io.FileItemSink;
 import com.aston.carsorter.infrastructure.user.RandomUserGenerator;
@@ -50,7 +55,7 @@ public class App extends Application {
         background = Executors.newSingleThreadExecutor(
                 Thread.ofPlatform().name("background").daemon().factory());
         Executor ui = Platform::runLater;
-        List<EntityTab<?>> tabs = List.of(carTab(ui), userTab(ui));
+        List<EntityTab<?>> tabs = List.of(carTab(ui), userTab(ui), garageTab(ui));
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource("ui/main-view.fxml"));
         loader.setControllerFactory(type -> new MainController(tabs));
@@ -91,6 +96,19 @@ public class App extends Application {
         SortOptions<User> options =
                 new SortOptions<>(List.<SortField<User>>of(UserSortField.values()), UserSortField.ALL);
         return new EntityTab<>(Presentations.users(), new EntityViewModel<>(service, options, background, ui));
+    }
+
+    private EntityTab<Garage> garageTab(Executor ui) {
+        GarageLineCodec codec = new GarageLineCodec();
+        ItemService<Garage> service = new ItemService<>(
+                new DefaultItemSource<>(codec, codec, new RandomGarageGenerator(new SplittableRandom())),
+                new FileItemSink<>(DATA_DIRECTORY.resolve("garages.txt"), codec),
+                counter);
+        List<SortField<Garage>> fields = new CustomList<>();
+        Collections.addAll(fields, GarageSortField.values());
+        Collections.addAll(fields, GarageNumericField.values());
+        SortOptions<Garage> options = new SortOptions<>(fields, GarageSortField.ALL);
+        return new EntityTab<>(Presentations.garages(), new EntityViewModel<>(service, options, background, ui));
     }
 
     public static void main(String[] args) {
