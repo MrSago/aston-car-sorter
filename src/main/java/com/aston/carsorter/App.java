@@ -2,6 +2,7 @@ package com.aston.carsorter;
 
 import com.aston.carsorter.application.ItemService;
 import com.aston.carsorter.application.SortOptions;
+import com.aston.carsorter.application.port.ItemSink;
 import com.aston.carsorter.collection.CustomList;
 import com.aston.carsorter.counting.ParallelCounter;
 import com.aston.carsorter.domain.car.Car;
@@ -77,7 +78,9 @@ public class App extends Application {
         ItemService<Car> service = new ItemService<>(
                 new DefaultItemSource<>(codec, codec, new JdmCarRandomGenerator(new SplittableRandom())),
                 new FileItemSink<>(DATA_DIRECTORY.resolve("cars.txt"), codec),
-                counter);
+                reports("cars-counts.txt"),
+                counter,
+                System.out::println);
         List<SortField<Car>> fields = new CustomList<>();
         Collections.addAll(fields, CarSortField.values());
         Collections.addAll(fields, CarNumericField.values());
@@ -92,7 +95,9 @@ public class App extends Application {
                 new DefaultItemSource<>(
                         codec, new UserInputParser(hasher), new RandomUserGenerator(new SplittableRandom(), hasher)),
                 new FileItemSink<>(DATA_DIRECTORY.resolve("users.txt"), codec),
-                counter);
+                reports("users-counts.txt"),
+                counter,
+                System.out::println);
         SortOptions<User> options =
                 new SortOptions<>(List.<SortField<User>>of(UserSortField.values()), UserSortField.ALL);
         return new EntityTab<>(Presentations.users(), new EntityViewModel<>(service, options, background, ui));
@@ -103,12 +108,18 @@ public class App extends Application {
         ItemService<Garage> service = new ItemService<>(
                 new DefaultItemSource<>(codec, codec, new RandomGarageGenerator(new SplittableRandom())),
                 new FileItemSink<>(DATA_DIRECTORY.resolve("garages.txt"), codec),
-                counter);
+                reports("garages-counts.txt"),
+                counter,
+                System.out::println);
         List<SortField<Garage>> fields = new CustomList<>();
         Collections.addAll(fields, GarageSortField.values());
         Collections.addAll(fields, GarageNumericField.values());
         SortOptions<Garage> options = new SortOptions<>(fields, GarageSortField.ALL);
         return new EntityTab<>(Presentations.garages(), new EntityViewModel<>(service, options, background, ui));
+    }
+
+    private static ItemSink<String> reports(String fileName) {
+        return new FileItemSink<>(DATA_DIRECTORY.resolve(fileName), line -> line);
     }
 
     public static void main(String[] args) {

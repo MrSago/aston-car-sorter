@@ -89,6 +89,9 @@ public final class EntityPaneController<T> {
     private Button countButton;
 
     @FXML
+    private Button saveCountButton;
+
+    @FXML
     private ProgressIndicator busyIndicator;
 
     @FXML
@@ -154,6 +157,12 @@ public final class EntityPaneController<T> {
         viewModel.countOccurrences();
     }
 
+    @FXML
+    @SuppressWarnings("unused")
+    private void onSaveCount() {
+        viewModel.saveCount();
+    }
+
     private void bindTable() {
         for (Column<T> column : presentation.columns()) {
             TableColumn<T, String> tableColumn = new TableColumn<>(column.title());
@@ -191,7 +200,6 @@ public final class EntityPaneController<T> {
         manualArea.setPromptText(presentation.inputHint());
         manualArea.textProperty().bindBidirectional(viewModel.manualTextProperty());
 
-        countSpinner.disableProperty().bind(viewModel.inputKindProperty().isNotEqualTo(InputKind.GENERATED));
         chooseFileButton.disableProperty().bind(viewModel.inputKindProperty().isNotEqualTo(InputKind.FILE));
         manualArea.disableProperty().bind(viewModel.inputKindProperty().isNotEqualTo(InputKind.MANUAL));
     }
@@ -246,6 +254,7 @@ public final class EntityPaneController<T> {
         sortButton.disableProperty().bind(viewModel.canSort().not());
         saveButton.disableProperty().bind(viewModel.canSave().not());
         countButton.disableProperty().bind(viewModel.canCount().not());
+        saveCountButton.disableProperty().bind(viewModel.canSaveCount().not());
         busyIndicator.visibleProperty().bind(viewModel.busyProperty());
         statusLabel.textProperty().bind(viewModel.statusProperty());
     }
