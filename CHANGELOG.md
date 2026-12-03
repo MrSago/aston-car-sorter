@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/MrSago/aston-car-sorter/compare/v1.1.1...v1.2.0) (2026-12-03)
+
+
+### Features
+
+* empty commit to trigger release-please ([766945f](https://github.com/MrSago/aston-car-sorter/commit/766945f6c437d30dd38064d16fddcb133080136b))
+
 ## [1.1.1](https://github.com/MrSago/aston-car-sorter/compare/v1.1.0...v1.1.1) (2026-12-03)
 
 
