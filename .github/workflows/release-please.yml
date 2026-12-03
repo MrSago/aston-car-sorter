@@ -72,8 +72,6 @@ jobs:
           cd target
           mkdir -p release-assets
 
-          cp aston-car-sorter-*.jar release-assets/
-
           if [ "${{ matrix.platform }}" = "linux-x64" ]; then
             tar -czf release-assets/aston-car-sorter-${{ needs.release-please.outputs.version }}-${{ matrix.platform }}.tar.gz image/
           else

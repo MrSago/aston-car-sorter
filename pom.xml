@@ -175,6 +175,7 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>com.aston.carsorter/${main.class}</mainClass>
+                    <launcher>aston-car-sorter</launcher>
                     <options>
                         <option>--enable-native-access=javafx.graphics</option>
                     </options>
