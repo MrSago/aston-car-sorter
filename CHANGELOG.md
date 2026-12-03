@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/MrSago/aston-car-sorter/compare/v1.2.1...v1.2.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* update UI layout and labels for clarity ([8ec81fe](https://github.com/MrSago/aston-car-sorter/commit/8ec81fe44a2a93801072ecf452886957702aff82))
+
 ## [1.2.1](https://github.com/MrSago/aston-car-sorter/compare/v1.2.0...v1.2.1) (2026-12-03)
 
 
