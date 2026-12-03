@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.3](https://github.com/MrSago/aston-car-sorter/compare/v1.2.2...v1.2.3) (2026-12-03)
+
+
+### Refactoring
+
+* remove ClockText class as it is no longer needed ([52985a2](https://github.com/MrSago/aston-car-sorter/commit/52985a237a2ef06ce61ed866b39fba456ff51483))
+
 ## [1.2.2](https://github.com/MrSago/aston-car-sorter/compare/v1.2.1...v1.2.2) (2026-12-03)
 
 
