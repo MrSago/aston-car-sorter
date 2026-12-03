@@ -77,6 +77,18 @@ GitHub Actions (`.github/workflows/ci.yml`) запускает `mvn verify` (с�
 
 Результаты тестов выводятся таблицей в Summary запуска, упавшие тесты отмечаются аннотациями в коде прямо в pull request. Если сборка упала, полные отчёты Surefire можно скачать из артефакта `surefire-reports` на странице запуска (хранится 7 дней).
 
+## Релизы
+
+Версионирование и релизы автоматизированы через [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`).
+
+### Как это работает
+
+1. Коммиты в `main` по [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `perf:`, `refactor:`) накапливаются.
+2. Release Please автоматически открывает pull request с обновлённой версией в `pom.xml` и сгенерированным `CHANGELOG.md`.
+3. После мержа этого PR создаётся тег и GitHub Release, а в него загружаются:
+    - `aston-car-sorter-<версия>.jar` — модульный JAR
+    - `aston-car-sorter-<версия>-linux-x64.tar.gz` — самодостаточный runtime-образ (JRE + JavaFX + приложение, сборка через `jlink`)
+
 ## Обновление зависимостей и плагинов
 
 Dependabot (`.github/dependabot.yml`) раз в неделю проверяет Maven-зависимости, плагины и версии GitHub Actions и открывает pull request с обновлениями. Минорные и патч-обновления объединяются в один PR, мажорные приходят отдельно.

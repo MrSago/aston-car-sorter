@@ -1,0 +1,87 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: .github/release-please-config.json
+          manifest-file: .github/.release-please-manifest.json
+
+  build:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x64
+            archive: tar.gz
+          - os: windows-latest
+            platform: windows-x64
+            archive: zip
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - uses: jdx/mise-action@v5
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-${{ runner.os }}-
+
+      - name: Build Release
+        run: mvn -B clean package javafx:jlink -DskipTests
+
+      - name: Package Release Assets
+        shell: bash
+        run: |
+          cd target
+          mkdir -p release-assets
+
+          cp aston-car-sorter-*.jar release-assets/
+
+          if [ "${{ matrix.platform }}" = "linux-x64" ]; then
+            tar -czf release-assets/aston-car-sorter-${{ needs.release-please.outputs.version }}-${{ matrix.platform }}.tar.gz image/
+          else
+            7z a release-assets/aston-car-sorter-${{ needs.release-please.outputs.version }}-${{ matrix.platform }}.zip image/
+          fi
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ needs.release-please.outputs.tag_name }}
+          files: target/release-assets/*
+          draft: false
+          prerelease: ${{ needs.release-please.outputs.prerelease }}
