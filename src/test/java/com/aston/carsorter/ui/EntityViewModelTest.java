@@ -33,6 +33,7 @@ class EntityViewModelTest {
 
     private final List<LoadRequest> requests = new CustomList<>();
     private final List<List<Car>> saved = new CustomList<>();
+    private final List<List<String>> reports = new CustomList<>();
     private LoadResult<Car> nextResult = new LoadResult<>(List.of(B, C, A), List.of());
     private RuntimeException nextFailure;
 
@@ -46,7 +47,9 @@ class EntityViewModelTest {
                     return nextResult;
                 },
                 saved::add,
-                new ParallelCounter(2));
+                reports::add,
+                new ParallelCounter(2),
+                line -> {});
         List<SortField<Car>> fields = new CustomList<>();
         Collections.addAll(fields, CarSortField.values());
         Collections.addAll(fields, CarNumericField.values());
@@ -198,6 +201,43 @@ class EntityViewModelTest {
         viewModel.load();
 
         assertEquals(List.of(new LoadRequest.Manual("Audi;151;2010")), requests);
+    }
+
+    @Test
+    void takesFirstItemsUpToChosenLength() {
+        EntityViewModel<Car> viewModel = viewModel(DIRECT);
+        viewModel.inputKindProperty().set(InputKind.MANUAL);
+        viewModel.manualTextProperty().set("cars");
+        viewModel.countProperty().set(2);
+
+        viewModel.load();
+
+        assertEquals(List.of(B, C), viewModel.items());
+        assertEquals("Загружено: 2 (из 3)", viewModel.statusProperty().get());
+    }
+
+    @Test
+    void savesCountResultAfterCounting() {
+        EntityViewModel<Car> viewModel = viewModel(DIRECT);
+        viewModel.load();
+        viewModel.targetProperty().set(C);
+
+        assertFalse(viewModel.canSaveCount().get());
+
+        viewModel.countOccurrences();
+
+        assertTrue(viewModel.canSaveCount().get());
+
+        viewModel.saveCount();
+
+        assertEquals(List.of(List.of("вхождений элемента " + C + ": 1 из 3")), reports);
+        assertEquals(
+                "Результат подсчёта дописан в файл: 1",
+                viewModel.statusProperty().get());
+
+        viewModel.load();
+
+        assertFalse(viewModel.canSaveCount().get());
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.aston.carsorter.ui;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Tab;
@@ -26,6 +27,12 @@ public final class MainController {
         for (EntityTab<?> tab : tabs) {
             tabPane.getTabs().add(createTab(tab));
         }
+    }
+
+    @FXML
+    @SuppressWarnings("unused")
+    private void onExit() {
+        Platform.exit();
     }
 
     private <T> Tab createTab(EntityTab<T> entityTab) {

@@ -18,9 +18,9 @@ class UserTest {
 
     @Test
     void buildsValidUser() {
-        User user = user("Анна", "anna@example.com");
+        User user = user("анна", "anna@example.com");
 
-        assertEquals(new User("Анна", new Email("anna@example.com"), HASH), user);
+        assertEquals(new User("анна", new Email("anna@example.com"), HASH), user);
     }
 
     @Test
@@ -31,17 +31,17 @@ class UserTest {
                         .field());
         assertEquals(
                 "email",
-                assertThrows(ValidationException.class, () -> user("Анна", "anna"))
+                assertThrows(ValidationException.class, () -> user("анна", "anna"))
                         .field());
         assertEquals(
                 "email",
-                assertThrows(ValidationException.class, () -> user("Анна", "anna@host"))
+                assertThrows(ValidationException.class, () -> user("анна", "anna@host"))
                         .field());
         assertEquals(
                 "password",
                 assertThrows(
                                 ValidationException.class,
-                                () -> User.builder().name("Анна").email("a@b.c").build())
+                                () -> User.builder().name("анна").email("a@b.c").build())
                         .field());
         assertEquals(
                 "password",
@@ -51,7 +51,7 @@ class UserTest {
 
     @Test
     void hidesPasswordHashInToString() {
-        User user = user("Анна", "anna@example.com");
+        User user = user("анна", "anna@example.com");
 
         assertFalse(HASH.toString().contains("secret-hash"));
         assertFalse(user.toString().contains("secret-hash"));
@@ -59,25 +59,25 @@ class UserTest {
 
     @Test
     void ordersNaturallyByNameThenEmail() {
-        assertTrue(user("Анна", "z@b.c").compareTo(user("Борис", "a@b.c")) < 0);
-        assertTrue(user("Анна", "a@b.c").compareTo(user("Анна", "b@b.c")) < 0);
+        assertTrue(user("анна", "z@b.c").compareTo(user("борис", "a@b.c")) < 0);
+        assertTrue(user("анна", "a@b.c").compareTo(user("анна", "b@b.c")) < 0);
     }
 
     @Test
     void emailFieldComparesByEmailOnly() {
-        assertTrue(UserSortField.EMAIL.comparator().compare(user("Борис", "a@b.c"), user("Анна", "b@b.c")) < 0);
-        assertTrue(UserSortField.NAME.comparator().compare(user("Борис", "a@b.c"), user("Анна", "b@b.c")) > 0);
+        assertTrue(UserSortField.EMAIL.comparator().compare(user("борис", "a@b.c"), user("анна", "b@b.c")) < 0);
+        assertTrue(UserSortField.NAME.comparator().compare(user("борис", "a@b.c"), user("анна", "b@b.c")) > 0);
     }
 
     @Test
     void passwordFieldComparesByHashValue() {
         User first = User.builder()
-                .name("Борис")
+                .name("борис")
                 .email("a@b.c")
                 .password(new PasswordHash("nnn"))
                 .build();
         User second = User.builder()
-                .name("Анна")
+                .name("анна")
                 .email("a@b.c")
                 .password(new PasswordHash("ooo"))
                 .build();

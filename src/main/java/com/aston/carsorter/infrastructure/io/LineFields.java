@@ -13,7 +13,7 @@ public final class LineFields {
         if (fields.length != expected) {
             throw new ValidationException(
                     "line",
-                    "Ожидается полей через \"" + SEPARATOR + "\": " + expected + ", получено: " + fields.length);
+                    "ожидается полей через \"" + SEPARATOR + "\": " + expected + ", получено: " + fields.length);
         }
         for (int i = 0; i < fields.length; i++) {
             fields[i] = fields[i].strip();

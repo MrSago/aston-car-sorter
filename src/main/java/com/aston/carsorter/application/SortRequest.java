@@ -12,7 +12,7 @@ public record SortRequest<T>(SortField<T> field, SortDirection direction, SortAl
         Objects.requireNonNull(direction, "direction");
         Objects.requireNonNull(algorithm, "algorithm");
         if (evenOnly && !(field instanceof NumericField<?>)) {
-            throw new IllegalArgumentException("Чётная сортировка доступна только для числового поля: " + field);
+            throw new IllegalArgumentException("чётная сортировка доступна только для числового поля: " + field);
         }
     }
 }

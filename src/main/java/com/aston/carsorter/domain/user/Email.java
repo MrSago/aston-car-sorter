@@ -10,10 +10,10 @@ public record Email(String value) {
 
     public Email {
         if (value == null || value.isBlank()) {
-            throw new ValidationException("email", "Почта не может быть пустой");
+            throw new ValidationException("email", "почта не может быть пустой");
         }
         if (value.length() > MAX_LENGTH || !PATTERN.matcher(value).matches()) {
-            throw new ValidationException("email", "Некорректная почта: " + value);
+            throw new ValidationException("email", "некорректная почта: " + value);
         }
     }
 }

@@ -15,6 +15,8 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public final class DefaultItemSource<T> implements ItemSource<T> {
@@ -42,34 +44,29 @@ public final class DefaultItemSource<T> implements ItemSource<T> {
         try (Stream<String> lines = Files.lines(path, StandardCharsets.UTF_8)) {
             return lines.toList();
         } catch (NoSuchFileException e) {
-            throw new DataLoadException("Файл не найден: " + path, e);
+            throw new DataLoadException("файл не найден: " + path, e);
         } catch (IOException | UncheckedIOException e) {
-            throw new DataLoadException("Не удалось прочитать файл " + path + " как UTF-8", e);
+            throw new DataLoadException("не удалось прочитать файл " + path + " как UTF-8", e);
         }
     }
 
     private LoadResult<T> generate(int count) {
-        List<T> items = new CustomList<>();
-        for (int i = 0; i < count; i++) {
-            items.add(generator.next());
-        }
+        List<T> items = Stream.generate(generator::next).limit(count).collect(Collectors.toCollection(CustomList::new));
         return new LoadResult<>(items, List.of());
     }
 
     private LoadResult<T> parseLines(List<String> lines, LineParser<T> parser) {
         List<T> items = new CustomList<>();
         List<LineError> errors = new CustomList<>();
-        for (int i = 0; i < lines.size(); i++) {
-            String line = lines.get(i).strip();
-            if (line.isEmpty()) {
-                continue;
-            }
-            try {
-                items.add(parser.parse(line));
-            } catch (ValidationException e) {
-                errors.add(new LineError(i + 1, e.getMessage()));
-            }
-        }
+        IntStream.range(0, lines.size())
+                .filter(index -> !lines.get(index).strip().isEmpty())
+                .forEach(index -> {
+                    try {
+                        items.add(parser.parse(lines.get(index).strip()));
+                    } catch (ValidationException e) {
+                        errors.add(new LineError(index + 1, e.getMessage()));
+                    }
+                });
         return new LoadResult<>(items, errors);
     }
 }

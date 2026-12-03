@@ -63,7 +63,7 @@ class ItemServiceTest {
 
     @Test
     void loadPropagatesOriginalSourceException() {
-        DataLoadException original = new DataLoadException("Источник недоступен");
+        DataLoadException original = new DataLoadException("источник недоступен");
         ItemService<Car> service = new ItemService<>(
                 request -> {
                     throw original;
@@ -196,7 +196,7 @@ class ItemServiceTest {
 
     @Test
     void savePropagatesOriginalSinkException() {
-        DataSaveException original = new DataSaveException("Приёмник недоступен", new Exception());
+        DataSaveException original = new DataSaveException("приёмник недоступен", new Exception());
         ItemService<Car> service = new ItemService<>(
                 EMPTY_SOURCE,
                 items -> {
@@ -205,6 +205,50 @@ class ItemServiceTest {
                 new ParallelCounter(1));
 
         assertSame(original, assertThrows(DataSaveException.class, () -> service.save(List.of())));
+    }
+
+    @Test
+    void countPrintsResultToConsole() {
+        Car audi = new Car("Audi", 151, 2010);
+        List<String> console = new CustomList<>();
+        ItemService<Car> service =
+                new ItemService<>(EMPTY_SOURCE, EMPTY_SINK, items -> {}, new ParallelCounter(2), console::add);
+
+        assertEquals(2, service.count(List.of(audi, audi, new Car("BMW", 300, 2020)), audi, CarSortField.ALL));
+        assertEquals(List.of("вхождений элемента " + audi + ": 2 из 3"), console);
+    }
+
+    @Test
+    void saveCountAppendsReportLine() {
+        Car audi = new Car("Audi", 151, 2010);
+        List<List<String>> reports = new CustomList<>();
+        ItemService<Car> service =
+                new ItemService<>(EMPTY_SOURCE, EMPTY_SINK, reports::add, new ParallelCounter(1), line -> {});
+
+        service.saveCount(audi, 2, 3);
+
+        assertEquals(List.of(List.of("вхождений элемента " + audi + ": 2 из 3")), reports);
+    }
+
+    @Test
+    void saveCountFailsWithoutReportSink() {
+        assertEquals(
+                "файл для результатов подсчёта не задан",
+                assertThrows(DataSaveException.class, () -> service().saveCount(new Car("Audi", 151, 2010), 1, 1))
+                        .getMessage());
+    }
+
+    @Test
+    void limitTakesFirstItemsWithoutChangingInput() {
+        Car a = new Car("Audi", 151, 2010);
+        Car b = new Car("BMW", 300, 2020);
+        Car c = new Car("Kia", 120, 2015);
+        List<Car> items = List.of(a, b, c);
+
+        assertEquals(List.of(a, b), service().limit(items, 2));
+        assertEquals(List.of(a, b, c), service().limit(items, 10));
+        assertEquals(List.of(a, b, c), items);
+        assertThrows(IllegalArgumentException.class, () -> service().limit(items, 0));
     }
 
     private static ItemService<Car> service() {

@@ -8,7 +8,7 @@ final class SortingUtils {
     private SortingUtils() {}
 
     static <T> boolean isInvalidOrSorted(List<T> items, Comparator<? super T> order) {
-        Objects.requireNonNull(order, "Компаратор не может быть null");
+        Objects.requireNonNull(order, "компаратор не может быть null");
         return items == null || items.size() <= 1;
     }
 

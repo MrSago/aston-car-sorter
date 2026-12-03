@@ -14,7 +14,7 @@ class LineInterfacesTest {
     void parserAcceptsTypedLambdaAndReportsFieldError() {
         LineParser<Integer> parser = line -> {
             if (line.isEmpty()) {
-                throw new ValidationException("value", "Пустое значение");
+                throw new ValidationException("value", "пустое значение");
             }
             return Integer.parseInt(line);
         };
@@ -22,13 +22,13 @@ class LineInterfacesTest {
         assertEquals(12, parser.parse("12"));
         ValidationException error = assertThrows(ValidationException.class, () -> parser.parse(""));
         assertEquals("value", error.field());
-        assertEquals("Пустое значение", error.getMessage());
+        assertEquals("пустое значение", error.getMessage());
     }
 
     @Test
     void formatterAcceptsTypedLambda() {
-        LineFormatter<Integer> formatter = item -> "Число: " + item;
-        assertEquals("Число: 12", formatter.format(12));
+        LineFormatter<Integer> formatter = item -> "число: " + item;
+        assertEquals("число: 12", formatter.format(12));
     }
 
     @Test

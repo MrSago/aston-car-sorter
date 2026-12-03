@@ -37,7 +37,7 @@ class ParallelCounterTest {
         ParallelCounter counter = new ParallelCounter(4);
         assertEquals(0, counter.count(List.<Integer>of(), 1));
         assertEquals(0, counter.countMatching(List.<Integer>of(), item -> {
-            throw new AssertionError("Предикат не должен вызываться");
+            throw new AssertionError("предикат не должен вызываться");
         }));
     }
 
@@ -92,7 +92,7 @@ class ParallelCounterTest {
 
     @Test
     void propagatesOriginalRuntimeException() {
-        IllegalStateException original = new IllegalStateException("Ошибка предиката");
+        IllegalStateException original = new IllegalStateException("ошибка предиката");
         IllegalStateException actual = assertThrows(
                 IllegalStateException.class,
                 () -> new ParallelCounter(2).countMatching(List.of(1), item -> {
@@ -103,7 +103,7 @@ class ParallelCounterTest {
 
     @Test
     void propagatesOriginalError() {
-        AssertionError original = new AssertionError("Ошибка предиката");
+        AssertionError original = new AssertionError("ошибка предиката");
         AssertionError actual = assertThrows(
                 AssertionError.class,
                 () -> new ParallelCounter(2).countMatching(List.of(1), item -> {
@@ -142,7 +142,7 @@ class ParallelCounterTest {
             caller.join(5_000);
             assertFalse(caller.isAlive());
             assertInstanceOf(java.util.concurrent.CancellationException.class, thrown.get());
-            assertEquals("Подсчёт прерван", thrown.get().getMessage());
+            assertEquals("подсчёт прерван", thrown.get().getMessage());
             assertEquals(Boolean.TRUE, interrupted.get());
         } finally {
             release.countDown();
@@ -152,11 +152,11 @@ class ParallelCounterTest {
     @Test
     void rejectsInvalidThreadCounts() {
         assertEquals(
-                "Число потоков должно быть больше 0: 0",
+                "число потоков должно быть больше 0: 0",
                 assertThrows(IllegalArgumentException.class, () -> new ParallelCounter(0))
                         .getMessage());
         assertEquals(
-                "Число потоков должно быть больше 0: -1",
+                "число потоков должно быть больше 0: -1",
                 assertThrows(IllegalArgumentException.class, () -> new ParallelCounter(-1))
                         .getMessage());
     }

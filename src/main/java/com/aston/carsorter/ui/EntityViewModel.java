@@ -61,12 +61,14 @@ public final class EntityViewModel<T> {
     private final ObjectProperty<SortField<T>> matchField;
     private final BooleanBinding evenOnlyAvailable;
     private final ReadOnlyBooleanWrapper sorted = new ReadOnlyBooleanWrapper(false);
+    private final ObjectProperty<CountResult<T>> lastCount = new SimpleObjectProperty<>();
     private final ReadOnlyStringWrapper status = new ReadOnlyStringWrapper(READY);
     private final ReadOnlyBooleanWrapper busy = new ReadOnlyBooleanWrapper(false);
     private final BooleanBinding canLoad;
     private final BooleanBinding canSort;
     private final BooleanBinding canSave;
     private final BooleanBinding canCount;
+    private final BooleanBinding canSaveCount;
 
     public EntityViewModel(ItemService<T> service, SortOptions<T> options, Executor background, Executor ui) {
         this.service = Objects.requireNonNull(service, "service");
@@ -89,6 +91,7 @@ public final class EntityViewModel<T> {
                 .and(algorithm.isNotNull());
         canSave = sorted.and(busy.not());
         canCount = busy.not().and(target.isNotNull()).and(matchField.isNotNull());
+        canSaveCount = busy.not().and(lastCount.isNotNull());
     }
 
     public void load() {
@@ -102,9 +105,11 @@ public final class EntityViewModel<T> {
             status.set(e.getMessage());
             return;
         }
-        run(() -> service.load(request), result -> {
-            items.setAll(result.items());
+        int length = count.get();
+        run(() -> loaded(service.load(request), length), result -> {
+            items.setAll(result.taken());
             sorted.set(false);
+            lastCount.set(null);
             status.set(loadMessage(result));
         });
     }
@@ -143,9 +148,23 @@ public final class EntityViewModel<T> {
         List<T> snapshot = new CustomList<>(items);
         T element = target.get();
         SortField<T> field = matchField.get();
+        run(() -> service.count(snapshot, element, field), found -> {
+            lastCount.set(new CountResult<>(element, found, snapshot.size()));
+            status.set("Найдено вхождений: " + found + " из " + snapshot.size());
+        });
+    }
+
+    public void saveCount() {
+        if (!canSaveCount.get()) {
+            return;
+        }
+        CountResult<T> result = lastCount.get();
         run(
-                () -> service.count(snapshot, element, field),
-                found -> status.set("Найдено вхождений: " + found + " из " + snapshot.size()));
+                () -> {
+                    service.saveCount(result.element(), result.found(), result.total());
+                    return result.found();
+                },
+                found -> status.set("Результат подсчёта дописан в файл: " + found));
     }
 
     public SortOptions<T> options() {
@@ -228,6 +247,10 @@ public final class EntityViewModel<T> {
         return canCount;
     }
 
+    public BooleanBinding canSaveCount() {
+        return canSaveCount;
+    }
+
     private boolean inputReady() {
         return switch (inputKind.get()) {
             case FILE -> file.get() != null;
@@ -243,6 +266,10 @@ public final class EntityViewModel<T> {
             case GENERATED -> new LoadRequest.Generated(count.get());
             case MANUAL -> new LoadRequest.Manual(manualText.get());
         };
+    }
+
+    private Loaded<T> loaded(LoadResult<T> result, int length) {
+        return new Loaded<>(result, service.limit(result.items(), length));
     }
 
     private <R> void run(Supplier<R> task, Consumer<R> onSuccess) {
@@ -275,18 +302,24 @@ public final class EntityViewModel<T> {
         return message == null || message.isBlank() ? "Ошибка: " + e.getClass().getSimpleName() : message;
     }
 
-    private static String loadMessage(LoadResult<?> result) {
-        int loaded = result.items().size();
+    private static String loadMessage(Loaded<?> loadedResult) {
+        LoadResult<?> result = loadedResult.result();
+        int loaded = loadedResult.taken().size();
+        String taken = loaded < result.items().size() ? " (из " + result.items().size() + ")" : "";
         List<LineError> errors = result.errors();
         if (errors.isEmpty()) {
-            return "Загружено: " + loaded;
+            return "Загружено: " + loaded + taken;
         }
         StringJoiner lines = new StringJoiner(", ");
         errors.stream().limit(LISTED_ERROR_LINES).forEach(error -> lines.add(String.valueOf(error.line())));
         String more = errors.size() > LISTED_ERROR_LINES ? ", …" : "";
         String noun = errors.size() == 1 ? "строка " : "строки ";
         LineError first = errors.getFirst();
-        return "Загружено " + loaded + ", пропущено " + errors.size() + ": " + noun + lines + more + ". Строка "
+        return "Загружено " + loaded + taken + ", пропущено " + errors.size() + ": " + noun + lines + more + ". Строка "
                 + first.line() + ": " + first.message();
     }
+
+    private record Loaded<T>(LoadResult<T> result, List<T> taken) {}
+
+    private record CountResult<T>(T element, int found, int total) {}
 }

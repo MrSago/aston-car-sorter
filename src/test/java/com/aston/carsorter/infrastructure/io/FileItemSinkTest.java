@@ -29,25 +29,25 @@ class FileItemSinkTest {
         LineCodec<String> codec = new LineCodec<>() {
             @Override
             public String parse(String line) {
-                return line.substring("Модель: ".length());
+                return line.substring("модель: ".length());
             }
 
             @Override
             public String format(String item) {
-                return "Модель: " + item;
+                return "модель: " + item;
             }
         };
         FileItemSink<String> sink = new FileItemSink<>(file, codec);
 
-        sink.append(List.of("Лада", "Волга"));
-        sink.append(List.of("Москвич"));
+        sink.append(List.of("лада", "волга"));
+        sink.append(List.of("москвич"));
 
         assertEquals(
-                List.of("Модель: Лада", "Модель: Волга", "Модель: Москвич"),
+                List.of("модель: лада", "модель: волга", "модель: москвич"),
                 Files.readAllLines(file, StandardCharsets.UTF_8));
         DefaultItemSource<String> source = new DefaultItemSource<>(codec, codec, () -> "");
         assertEquals(
-                List.of("Лада", "Волга", "Москвич"),
+                List.of("лада", "волга", "москвич"),
                 source.load(new LoadRequest.FromFile(file)).items());
     }
 
@@ -59,7 +59,7 @@ class FileItemSinkTest {
 
         DataSaveException error = assertThrows(DataSaveException.class, () -> sink.append(List.of("value")));
 
-        assertEquals("Не удалось записать файл " + directory, error.getMessage());
+        assertEquals("не удалось записать файл " + directory, error.getMessage());
         assertInstanceOf(IOException.class, error.getCause());
     }
 
@@ -70,9 +70,9 @@ class FileItemSinkTest {
             Path file = fileSystem.getPath("results.txt");
             assertNull(file.getParent());
 
-            new FileItemSink<String>(file, item -> item).append(List.of("Тест"));
+            new FileItemSink<String>(file, item -> item).append(List.of("тест"));
 
-            assertEquals(List.of("Тест"), Files.readAllLines(file, StandardCharsets.UTF_8));
+            assertEquals(List.of("тест"), Files.readAllLines(file, StandardCharsets.UTF_8));
         }
     }
 
