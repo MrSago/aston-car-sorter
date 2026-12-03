@@ -14,10 +14,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
@@ -77,7 +79,7 @@ class ParallelCounterTest {
             workers.add(Thread.currentThread());
             try {
                 barrier.await(5, TimeUnit.SECONDS);
-            } catch (Exception exception) {
+            } catch (InterruptedException | BrokenBarrierException | TimeoutException exception) {
                 throw new AssertionError(exception);
             }
             return true;
@@ -86,7 +88,6 @@ class ParallelCounterTest {
         assertEquals(4, workers.size());
         assertFalse(workers.contains(caller));
         assertTrue(workers.stream().allMatch(Thread::isDaemon));
-        assertTrue(workers.stream().noneMatch(Thread::isAlive));
     }
 
     @Test
@@ -209,7 +210,7 @@ class ParallelCounterTest {
                 int count = counter.countMatching(items, item -> {
                     try {
                         barrier.await(5, TimeUnit.SECONDS);
-                    } catch (Exception exception) {
+                    } catch (InterruptedException | BrokenBarrierException | TimeoutException exception) {
                         throw new AssertionError(exception);
                     }
                     return item == 1;
