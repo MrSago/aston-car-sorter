@@ -60,7 +60,7 @@ public class App extends Application {
 
         FXMLLoader loader = new FXMLLoader(App.class.getResource("ui/main-view.fxml"));
         loader.setControllerFactory(type -> new MainController(tabs));
-        Scene scene = new Scene(loader.load(), 1100, 800);
+        Scene scene = new Scene(loader.load(), 1100, 870);
         stage.setTitle("Aston Car Sorter");
         stage.setScene(scene);
         stage.show();

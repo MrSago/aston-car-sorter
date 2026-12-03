@@ -30,7 +30,7 @@
                 </padding>
                 <Label text="Источник данных" style="-fx-font-weight: bold;"/>
                 <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Длина массива"/>
+                    <Label text="Количество"/>
                     <Spinner fx:id="countSpinner" editable="true" prefWidth="110"/>
                 </HBox>
                 <Label text="Из файла и ручного ввода берутся первые N записей" wrapText="true"
